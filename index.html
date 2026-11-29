@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C++ สู่ TOI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ตำราเรียบ ๆ ที่ตั้งใจจัดหน้า ไม่มีของตกแต่ง ให้ตัวหนังสือและโค้ดทำงาน
+   IDEA: หนังสือโจทย์ฉบับพิมพ์ — หัวข้อเป็นเลขบท เส้นบาง ๆ คั่น แบบฝึกหัดท้ายบท
+   PICTURE: ตัวแก้โค้ดกับผลตรวจคือภาพหลัก หน้าแรกเป็นสารบัญที่อ่านง่าย
+   COLOUR and TYPE: ขาว/ดำ เทาสำหรับรอง น้ำเงินหนึ่งสีสำหรับลิงก์และปุ่มหลัก; IBM Plex Sans Thai + IBM Plex Mono
+   LAYOUT: แถบบนบาง สารบัญซ้าย เนื้อหากว้างไม่เกิน 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191d,#e7e9ec);--mute:light-dark(#5f6670,#9aa1ab);
+--line:light-dark(#e5e7ea,#2a2e34);--soft:light-dark(#f5f6f8,#1a1d22);--acc:light-dark(#0b57d0,#8ab4ff);--accink:light-dark(#fff,#0b1a33);
+--ok:light-dark(#137333,#81c995);--bad:light-dark(#b3261e,#f2b8b5);--warn:light-dark(#8a5a00,#f6c26b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc);text-underline-offset:3px}
+code,pre,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 max(3vw,14px);height:54px}
+.brand{font-weight:600;font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.sp{flex:1}
+.stat{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.ok{color:var(--ok)}
+.menu{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;height:38px;padding:0 12px;font:inherit;font-size:14px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto}
+aside{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:20px 12px 48px 16px;border-right:1px solid var(--line)}
+aside h5{margin:20px 10px 4px;font-size:12px;font-weight:500;color:var(--mute)}
+aside h5:first-child{margin-top:0}
+aside a{display:flex;gap:10px;padding:5px 10px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45;border-left:2px solid transparent}
+aside a:hover{background:var(--soft)}
+aside a.on{border-left-color:var(--acc);font-weight:600}
+aside a .n{color:var(--mute);font:13px "IBM Plex Mono",monospace;width:20px;flex:none;padding-top:1px}
+aside a .c{margin-left:auto;color:var(--mute);font-size:12px;flex:none;padding-top:2px}
+aside a .c.full{color:var(--ok)}
+main{padding:40px max(4vw,18px) 96px;max-width:820px;width:100%}
+.kick{font-size:14px;color:var(--mute)}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.2;font-weight:600;margin:4px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:23px;font-weight:600;margin:56px 0 6px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:600;margin:34px 0 6px}
+.lead{font-size:17px;color:var(--mute);max-width:64ch}
+p,li{max-width:68ch}
+.note{border-left:2px solid var(--line);padding:2px 0 2px 16px;margin:18px 0;color:var(--ink)}
+.note.warn{border-left-color:var(--warn)}
+.note b:first-child{font-weight:600}
+table{border-collapse:collapse;margin:16px 0;font-size:15px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+.code{margin:14px 0 20px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
+textarea.ed{display:block;width:100%;border:0;resize:vertical;background:transparent;color:var(--ink);font-size:14.5px;line-height:1.6;padding:12px 14px;tab-size:4;white-space:pre;overflow:auto;outline:none}
+textarea.ed:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--bg)}
+.tools .hint{font-size:13px;color:var(--mute)}
+button{font:500 14.5px "IBM Plex Sans Thai",sans-serif;height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:progress}
+pre.out{margin:0;padding:10px 14px;border-top:1px solid var(--line);background:var(--bg);font-size:13.5px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+pre.out.err{color:var(--bad)}
+.exr{margin-top:44px}
+.exr header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.exr h4{margin:0;font-size:18px;font-weight:600}
+.exr .id{font:500 14px "IBM Plex Mono",monospace;color:var(--mute)}
+.exr .lv{font-size:13px;color:var(--mute)}
+.exr .done{font-size:13px;color:var(--ok);margin-left:auto}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 4px}
+.io span{font-size:12px;color:var(--mute)}
+.io pre{margin:2px 0 0;padding:8px 12px;background:var(--soft);border-radius:6px;font-size:13.5px;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details.cin{margin-top:8px}
+details.cin summary{cursor:pointer;color:var(--mute);font-size:14px}
+textarea.inp{width:100%;min-height:64px;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.box{margin-top:12px;padding:10px 14px;background:var(--soft);border-radius:8px;font-size:15px}
+.res{margin-top:12px;font-size:14px}
+.res .sum{font-weight:600;margin-bottom:6px}
+.res .sum.ok{color:var(--ok)}.res .sum.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12.5px "IBM Plex Mono",monospace;padding:2px 8px;border-radius:5px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.chip.AC{color:var(--ok);border-color:currentColor}.chip.WA,.chip.RE,.chip.CE{color:var(--bad);border-color:currentColor}.chip.TLE{color:var(--warn);border-color:currentColor}
+.fail{margin-top:10px}
+.fail pre{background:var(--soft);border-radius:6px;padding:8px 12px;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;margin:3px 0 8px;font-size:13px}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:64px;border-top:1px solid var(--line);padding-top:20px}
+.pager a{text-decoration:none;color:var(--ink)}
+.pager small{display:block;color:var(--mute);font-size:13px}
+.pager .nx{text-align:right}
+.toc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px;margin-top:8px}
+.toc h3{font-size:14px;font-weight:500;color:var(--mute);margin:0 0 6px}
+.toc ol{margin:0;padding:0;list-style:none}
+.toc li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.toc li a{color:var(--ink);text-decoration:none}
+.toc li a:hover{color:var(--acc)}
+.toc .n{color:var(--mute);font:13px "IBM Plex Mono",monospace;width:20px;flex:none;padding-top:1px}
+.toc .c{margin-left:auto;font-size:12px;color:var(--mute);flex:none;padding-top:2px}
+.toc .c.full{color:var(--ok)}
+.go{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:500;margin:6px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 8px}
+.facts b{display:block;font-weight:600;margin-bottom:2px}
+.facts p{margin:0;color:var(--mute);font-size:15px}
+.scrim{display:none}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .menu{display:inline-block}
+ aside{position:fixed;top:54px;left:0;bottom:0;width:min(310px,86vw);height:auto;background:var(--bg);z-index:30;transform:translateX(-105%);transition:transform .18s}
+ body.nav aside{transform:none}
+ body.nav .scrim{display:block;position:fixed;inset:54px 0 0 0;background:#0006;z-index:25}
+ main{margin:0 auto;padding-top:28px}
+ .toc{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.io,.facts,.pager{grid-template-columns:minmax(0,1fr)}.pager .nx{text-align:left}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="menu" id="menuBtn" aria-label="เปิดสารบัญ">สารบัญ</button>
+ <a class="brand" href="#">C++ สู่ TOI</a>
+ <span class="sp"></span>
+ <span class="stat" id="prog"></span>
+ <span class="stat" id="ccStat">คอมไพเลอร์ยังไม่โหลด</span>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+ <aside id="nav"></aside>
+ <main id="main"></main>
+</div>
+
+<!-- compile worker: Clang 22 via @live-codes/clang-wasm (assets ~30 MB, gzipped, from jsDelivr, unpkg as fallback) -->
+<script type="text/worker" id="ccsrc">
+const SOURCES = ['https://cdn.jsdelivr.net/npm/@live-codes/clang-wasm@0.3.0/', 'https://unpkg.com/@live-codes/clang-wasm@0.3.0/'];
+let scriptErr = '';
+for (const base of SOURCES) {
+  try { importScripts(base + 'dist/clang-wasm-toolchain.global.js'); break; }
+  catch (err) { scriptErr += base + ': ' + (err && err.message || err) + '\n'; }
+}
+const API = self.clangWasmToolchain;
+let tcP = null;
+async function load() {
+  if (!API) throw new Error('โหลดสคริปต์คอมไพเลอร์ไม่ได้\n' + scriptErr);
+  const errs = [];
+  for (const base of SOURCES) {
+    try {
+      return await API.createToolchain({ baseUrl: base + 'assets/', onProgress: v => postMessage({ type: 'progress', p: v }) });
+    } catch (err) { errs.push(base + ' → ' + (err && err.message || err)); }
+  }
+  throw new Error(errs.join('\n'));
+}
+function toolchain() {
+  if (!tcP) { tcP = load(); tcP.catch(() => { tcP = null; }); }
+  return tcP;
+}
+const diag = raw => (API.compilerDiagnostics ? API.compilerDiagnostics(raw || '') : String(raw || '').split('\n')).join('\n');
+onmessage = async (e) => {
+  const { id, src } = e.data;
+  let T;
+  try { T = await toolchain(); }
+  catch (err) { postMessage({ type: 'loaderr', id, msg: String(err && err.message || err) }); return; }
+  try {
+    const t0 = performance.now();
+    const c = await T.lock(() => T.captureCompilerOutput(() => T.runtime.compileArtifact(src, {
+      language: 'CPP', fileName: 'main.cpp', cppVersion: '17',
+      compileArgs: [...(API.CLANG_DRIVER_DEFAULT_ARGS || []), '-Wall', '-Wno-unused-variable', '-Wno-sign-compare']
+    })));
+    const log = diag(c.raw);
+    if (c.error || !c.result || !c.result.bytes) {
+      postMessage({ type: 'compiled', id, ok: false, log: log || String(c.error && c.error.message || c.error || 'คอมไพล์ไม่สำเร็จ') });
+      return;
+    }
+    const buf = c.result.bytes.slice().buffer;
+    postMessage({ type: 'compiled', id, ok: true, log, ms: performance.now() - t0, wasm: buf }, [buf]);
+  } catch (err) {
+    postMessage({ type: 'compiled', id, ok: false, log: String(err && err.message || err) });
+  }
+};
+</script>
+
+<!-- run worker: a tiny WASI host for stdin/stdout programs -->
+<script type="text/worker" id="runsrc">
+function runWasi(module, stdinBytes) {
+  let mem, pos = 0, outLen = 0, errLen = 0;
+  const out = [], err = [], LIM = 32e6;
+  const EBADF = 8, ENOSYS = 52, ENOENT = 44, ESPIPE = 70;
+  const dv = () => new DataView(mem.buffer), u8 = () => new Uint8Array(mem.buffer);
+  class ExitE { constructor(c) { this.code = c; } }
+  const imp = {
+    args_sizes_get(a, b) { dv().setUint32(a, 1, true); dv().setUint32(b, 5, true); return 0; },
+    args_get(argv, buf) { dv().setUint32(argv, buf, true); u8().set([109, 97, 105, 110, 0], buf); return 0; },
+    environ_sizes_get(a, b) { dv().setUint32(a, 0, true); dv().setUint32(b, 0, true); return 0; },
+    environ_get() { return 0; },
+    clock_res_get(id, p) { dv().setBigUint64(p, 1000n, true); return 0; },
+    clock_time_get(id, prec, p) { dv().setBigUint64(p, BigInt(Math.round(performance.now() * 1e6)), true); return 0; },
+    fd_read(fd, iovs, n, nread) {
+      if (fd !== 0) return EBADF;
+      let tot = 0; const d = dv();
+      for (let i = 0; i < n; i++) {
+        const ptr = d.getUint32(iovs + 8 * i, true), len = d.getUint32(iovs + 8 * i + 4, true);
+        const k = Math.min(len, stdinBytes.length - pos);
+        u8().set(stdinBytes.subarray(pos, pos + k), ptr); pos += k; tot += k;
+        if (k < len) break;
+      }
+      dv().setUint32(nread, tot, true); return 0;
+    },
+    fd_write(fd, iovs, n, nw) {
+      const d = dv(); let tot = 0;
+      for (let i = 0; i < n; i++) {
+        const ptr = d.getUint32(iovs + 8 * i, true), len = d.getUint32(iovs + 8 * i + 4, true);
+        tot += len;
+        if (fd === 1) { if (outLen < LIM) { out.push(u8().slice(ptr, ptr + len)); outLen += len; } }
+        else if (fd === 2) { if (errLen < 1e5) { err.push(u8().slice(ptr, ptr + len)); errLen += len; } }
+        else return EBADF;
+      }
+      d.setUint32(nw, tot, true); return 0;
+    },
+    fd_close() { return 0; },
+    fd_seek(fd) { return fd < 3 ? ESPIPE : EBADF; },
+    fd_fdstat_get(fd, p) {
+      if (fd > 2) return EBADF;
+      const d = dv(); d.setUint8(p, 2); d.setUint16(p + 2, 0, true);
+      d.setBigUint64(p + 8, 0n, true); d.setBigUint64(p + 16, 0n, true); return 0;
+    },
+    fd_fdstat_set_flags() { return 0; },
+    fd_prestat_get() { return EBADF; },
+    fd_prestat_dir_name() { return EBADF; },
+    fd_filestat_get() { return EBADF; },
+    path_open() { return ENOENT; },
+    path_filestat_get() { return ENOENT; },
+    proc_exit(c) { throw new ExitE(c); },
+    sched_yield() { return 0; },
+    random_get(p, l) { crypto.getRandomValues(u8().subarray(p, p + l)); return 0; },
+    poll_oneoff() { return ENOSYS; }
+  };
+  const host = new Proxy(imp, { get: (t, k) => t[k] || (() => ENOSYS) });
+  const imports = { wasi_snapshot_preview1: host };
+  for (const im of WebAssembly.Module.imports(module))
+    if (im.module !== 'wasi_snapshot_preview1' && im.kind === 'function') (imports[im.module] = imports[im.module] || {})[im.name] = () => 0;
+  const inst = new WebAssembly.Instance(module, imports);
+  mem = inst.exports.memory;
+  let code = 0, trap = null;
+  try { inst.exports._start(); }
+  catch (e) { if (e instanceof ExitE) code = e.code; else trap = String(e && e.message || e); }
+  const cat = a => { const r = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return new TextDecoder().decode(r); };
+  return { out: cat(out), err: cat(err), code, trap };
+}
+onmessage = async (e) => {
+  const { wasm, tests } = e.data;
+  let module;
+  try { module = await WebAssembly.compile(wasm); }
+  catch (er) { postMessage({ type: 'fatal', msg: String(er) }); return; }
+  const enc = new TextEncoder();
+  for (let i = 0; i < tests.length; i++) {
+    postMessage({ type: 'start', i });
+    const t0 = performance.now();
+    let r;
+    try { r = runWasi(module, enc.encode(tests[i])); }
+    catch (er) { r = { out: '', err: '', code: 0, trap: String(er && er.message || er) }; }
+    r.t = (performance.now() - t0) / 1000;
+    postMessage({ type: 'res', i, r });
+  }
+  postMessage({ type: 'done' });
+};
+</script>
+
+<script>
+{
+const P=t=>({p:t}),H=t=>({h:t}),N=t=>({note:t}),W=t=>({warn:t}),K=(c,inp='')=>({k:c,inp}),TB=r=>({tbl:r}),UL=a=>({ul:a});
+const R=String.raw;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const HEAD=`#include <bits/stdc++.h>
+using namespace std;
+
+`;
+const STARTER=HEAD+`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    return 0;
+}
+`;
+
+const CH=[
+/* ================= ระดับ 1 ================= */
+{lv:1,t:'โปรแกรมแรก: cin และ cout',intro:'C++ แปลโค้ดเป็นภาษาเครื่องก่อนรัน จึงเร็วกว่า Python ราว 10–50 เท่า แลกกับการต้องบอกชนิดของตัวแปรทุกตัว และใส่ใจรายละเอียดมากขึ้น',
+b:[H('โครงของทุกโปรแกรม'),
+K(R`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    cout << "สวัสดี TOI" << "\n";
+    cout << 1 + 2 << " " << 7 * 6 << "\n";
+    return 0;
+}`),
+UL(['<code>#include &lt;bits/stdc++.h&gt;</code> ดึงไลบรารีมาตรฐานทั้งหมดเข้ามาในบรรทัดเดียว เป็นของคอมไพเลอร์ GCC ที่สนามแข่งใช้ (เว็บนี้เตรียมไฟล์เทียบเท่าไว้ให้)','<code>using namespace std;</code> ทำให้เขียน <code>cout</code> ได้เลย ไม่ต้องเขียน <code>std::cout</code>','<code>int main()</code> คือจุดเริ่มทำงาน ทุกคำสั่งจบด้วย <code>;</code> และบล็อกครอบด้วย <code>{ }</code>','<code>cout &lt;&lt;</code> ส่งค่าออกจอทีละชิ้น ต่อกันได้เรื่อย ๆ <code>"\\n"</code> คือขึ้นบรรทัดใหม่']),
+H('รับค่าด้วย cin'),
+P('ต้องประกาศตัวแปรพร้อมชนิดก่อนใช้ <code>cin &gt;&gt;</code> ข้ามช่องว่างและการขึ้นบรรทัดให้เอง จะเว้นวรรคหรือขึ้นบรรทัดใหม่ก็อ่านได้เหมือนกัน'),
+K(R`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a, b;
+    string name;
+    cin >> name >> a >> b;
+    cout << name << " ได้ " << a + b << " คะแนน\n";
+    return 0;
+}`,'สมชาย\n40 35\n'),
+H('อินพุตเร็ว'),
+P('เพิ่มสองบรรทัดนี้ไว้ต้น <code>main</code> ทุกครั้ง แล้ว cin/cout จะเร็วพอสำหรับอินพุตหลักล้านตัว และใช้ <code>"\\n"</code> แทน <code>endl</code> เพราะ <code>endl</code> สั่งเขียนออกจอทันทีทุกครั้ง ซึ่งช้ามากเมื่ออยู่ในลูป'),
+K(R`ios::sync_with_stdio(false);
+cin.tie(nullptr);`),
+W('<b>พิมพ์เฉพาะสิ่งที่โจทย์ถาม</b> ห้ามพิมพ์ข้อความชวนกรอกอย่าง "ใส่ตัวเลข:" เพราะกรรมการเทียบเอาต์พุตทุกตัวอักษร')],
+ex:[
+{t:'Hello, TOI!',lv:1,d:'พิมพ์ <code>Hello, TOI!</code> หนึ่งบรรทัด ไม่มีอินพุต',tests:[['','Hello, TOI!']],hint:'cout << "Hello, TOI!" << "\\n";',sol:HEAD+R`int main() {
+    cout << "Hello, TOI!\n";
+}`},
+{t:'A + B',lv:1,d:'อ่าน a b (|a|, |b| ≤ 10<sup>18</sup>) พิมพ์ a + b<br><code>int</code> เก็บได้แค่ราว ±2.1×10<sup>9</sup> ข้อนี้ต้องใช้ <code>long long</code>',tests:[['3 4\n','7'],['-5 12\n','7'],['1000000000000000000 999999999999999999\n','1999999999999999999']],hint:'long long a, b;',sol:HEAD+R`int main() {
+    long long a, b;
+    cin >> a >> b;
+    cout << a + b << "\n";
+}`},
+{t:'ผลรวมและผลคูณ',lv:1,d:'อ่านจำนวนเต็มบวก a b c (≤ 10<sup>6</sup>) พิมพ์ผลรวมและผลคูณ คั่นด้วยช่องว่าง',tests:[['1 2 3\n','6 6'],['1000000 1000000 1000000\n','3000000 1000000000000000000'],['7 1 13\n','21 91']],hint:'ผลคูณได้ถึง 10¹⁸ ถ้าเก็บใน int จะล้น',sol:HEAD+R`int main() {
+    long long a, b, c;
+    cin >> a >> b >> c;
+    cout << a + b + c << " " << a * b * c << "\n";
+}`},
+{t:'นามสกุลก่อน',lv:1,d:'อ่านชื่อและนามสกุล พิมพ์ในรูป <code>นามสกุล, ชื่อ</code>',tests:[['Somchai Jaidee\n','Jaidee, Somchai'],['Ada Lovelace\n','Lovelace, Ada']],hint:'string first, last; cin >> first >> last;',sol:HEAD+R`int main() {
+    string first, last;
+    cin >> first >> last;
+    cout << last << ", " << first << "\n";
+}`}]},
+
+{lv:1,t:'ชนิดข้อมูลและการล้น',intro:'ความผิดที่ทำให้เสียคะแนน TOI มากที่สุดข้อหนึ่งไม่ใช่อัลกอริทึมผิด แต่คือตัวเลขล้นชนิดข้อมูล',
+b:[H('ชนิดที่ใช้บ่อย'),
+TB([['ชนิด','ขอบเขตโดยประมาณ','ใช้กับ'],['int','±2.1 × 10⁹','ตัวนับ ดัชนี ค่าทั่วไป'],['long long','±9.2 × 10¹⁸','ผลรวม ผลคูณ ค่าที่อาจใหญ่'],['double','ทศนิยมราว 15 หลัก','เรขาคณิต ฟิสิกส์'],['char','ตัวอักษร 1 ตัว','สตริง'],['bool','true / false','ธง สถานะ']]),
+H('การล้น'),
+P('เมื่อผลลัพธ์เกินขอบเขต ค่าจะวนไปเป็นค่าแปลก ๆ (ในทางภาษาเรียกว่าพฤติกรรมไม่นิยาม) จุดที่คนพลาดบ่อยคือคูณ <code>int</code> สองตัว ผลคูณล้นตั้งแต่ก่อนจะเก็บลงตัวแปร <code>long long</code>'),
+K(HEAD+R`int main() {
+    int a = 100000, b = 100000;
+    long long wrong = a * b;        // คูณแบบ int ก่อน จึงล้น
+    long long right = 1LL * a * b;  // 1LL ทำให้คูณแบบ long long
+    cout << wrong << "\n" << right << "\n";
+}`),
+H('การหารจำนวนเต็ม'),
+P('จำนวนเต็มหารจำนวนเต็มได้จำนวนเต็มเสมอ ปัดเข้าหาศูนย์ (ต่างจาก Python ที่ปัดลง) ส่วน <code>%</code> ของจำนวนลบได้ผลติดลบ'),
+K(HEAD+R`int main() {
+    cout << 7 / 2 << " " << 7 % 2 << "\n";     // 3 1
+    cout << -7 / 2 << " " << -7 % 2 << "\n";   // -3 -1
+    cout << 7 / 2.0 << " " << (double)7 / 2 << "\n";
+    int a = -7, m = 3;
+    cout << ((a % m) + m) % m << "\n";         // เศษบวกเสมอ: 2
+}`),
+H('พิมพ์ทศนิยม'),
+K(HEAD+R`int main() {
+    double v = 10.0 / 3;
+    cout << fixed << setprecision(3) << v << "\n";
+    printf("%.2f\n", v);
+}`),
+N('<b>กฎง่าย ๆ</b> ถ้าคิดว่าค่าไหนอาจเกิน 2 × 10<sup>9</sup> ได้ (ผลรวมของหลายค่า ผลคูณ ระยะทางรวม) ให้ใช้ <code>long long</code> ไว้ก่อน')],
+ex:[
+{t:'แปลงวินาที',lv:1,d:'อ่าน s (0 ≤ s ≤ 10<sup>9</sup>) พิมพ์ วัน ชั่วโมง นาที วินาที คั่นด้วยช่องว่าง',tests:[['90061\n','1 1 1 1'],['59\n','0 0 0 59'],['1000000000\n','11574 1 46 40']],hint:'วัน = s / 86400 แล้วทำต่อกับเศษ s % 86400',sol:HEAD+R`int main() {
+    int s;
+    cin >> s;
+    int d = s / 86400; s %= 86400;
+    int h = s / 3600; s %= 3600;
+    cout << d << " " << h << " " << s / 60 << " " << s % 60 << "\n";
+}`},
+{t:'พื้นที่ที่ดิน',lv:1,d:'อ่านกว้าง w และยาว h (1 ≤ w, h ≤ 10<sup>9</sup>) พิมพ์พื้นที่',tests:[['3 4\n','12'],['1000000000 1000000000\n','1000000000000000000'],['123456789 8\n','987654312']],hint:'ใช้ long long ตั้งแต่ตอนอ่าน',sol:HEAD+R`int main() {
+    long long w, h;
+    cin >> w >> h;
+    cout << w * h << "\n";
+}`},
+{t:'เศษที่ไม่ติดลบ',lv:2,d:'อ่าน a (|a| ≤ 10<sup>18</sup>) และ m (1 ≤ m ≤ 10<sup>9</sup>) พิมพ์ a mod m ในช่วง [0, m)',tests:[['7 3\n','1'],['-7 3\n','2'],['-1000000000000000000 7\n','6'],['0 5\n','0']],hint:'((a % m) + m) % m',sol:HEAD+R`int main() {
+    long long a, m;
+    cin >> a >> m;
+    cout << ((a % m) + m) % m << "\n";
+}`},
+{t:'ค่าเฉลี่ย',lv:1,d:'อ่าน n แล้วจำนวนเต็ม n ตัว (|a<sub>i</sub>| ≤ 10<sup>9</sup>, n ≤ 10<sup>5</sup>) พิมพ์ค่าเฉลี่ย ทศนิยม 2 ตำแหน่ง',tests:[['3\n1 2 4\n','2.33'],['2\n-1 -2\n','-1.50'],['1\n1000000000\n','1000000000.00']],hint:'รวมใน long long แล้วค่อยแปลงเป็น double ตอนหาร',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    long long s = 0;
+    for (int i = 0; i < n; i++) { long long x; cin >> x; s += x; }
+    printf("%.2f\n", (double)s / n);
+}`}]},
+
+{lv:1,t:'เงื่อนไข',intro:'ให้โปรแกรมเลือกทางตามสถานการณ์ เหมือนการแยกกรณีตอนแก้โจทย์',
+b:[K(HEAD+R`int main() {
+    int score = 73;
+    if (score >= 80) {
+        cout << "A\n";
+    } else if (score >= 70) {
+        cout << "B\n";
+    } else {
+        cout << "ต่ำกว่า B\n";
+    }
+    int x = 5;
+    cout << (x % 2 == 0 ? "คู่" : "คี่") << "\n";
+}`),
+P('ตัวเปรียบเทียบคือ <code>== != &lt; &lt;= &gt; &gt;=</code> เชื่อมด้วย <code>&amp;&amp;</code> (และ) <code>||</code> (หรือ) <code>!</code> (ไม่) C++ ไม่มีการเปรียบเทียบต่อกันแบบ <code>0 &lt;= x &lt; 10</code> ต้องเขียน <code>0 &lt;= x &amp;&amp; x &lt; 10</code>'),
+W('<code>if (x = 5)</code> คือการกำหนดค่า ไม่ใช่การเปรียบเทียบ และเป็นจริงเสมอ คอมไพเลอร์จะเตือน อ่านคำเตือนทุกครั้ง'),
+H('การหารปัดขึ้น'),
+P('ต้องใช้กล่องจุ 10 ชิ้น ใส่ของ n ชิ้นต้องใช้กี่กล่อง คำตอบคือ ⌈n/10⌉ ซึ่งเขียนด้วยจำนวนเต็มล้วนได้ว่า <code>(n + 10 - 1) / 10</code> ไม่ต้องพึ่ง <code>ceil</code> ที่อาจคลาดเพราะทศนิยม')],
+ex:[
+{t:'มากที่สุดในสามตัว',lv:1,d:'อ่านจำนวนเต็มสามตัว พิมพ์ตัวที่มากที่สุด',tests:[['3 9 4\n','9'],['-1 -5 -3\n','-1'],['7 7 7\n','7']],hint:'max(a, max(b, c)) หรือเขียน if เอง',sol:HEAD+R`int main() {
+    int a, b, c;
+    cin >> a >> b >> c;
+    cout << max(a, max(b, c)) << "\n";
+}`},
+{t:'จตุภาค',lv:1,d:'อ่านพิกัด x y พิมพ์จตุภาค 1–4 ถ้าอยู่บนแกนพิมพ์ <code>axis</code>',tests:[['1 2\n','1'],['-1 2\n','2'],['-3 -3\n','3'],['5 -1\n','4'],['0 7\n','axis']],hint:'เช็กกรณีแกนก่อน',sol:HEAD+R`int main() {
+    int x, y;
+    cin >> x >> y;
+    if (x == 0 || y == 0) cout << "axis\n";
+    else if (x > 0 && y > 0) cout << "1\n";
+    else if (x < 0 && y > 0) cout << "2\n";
+    else if (x < 0) cout << "3\n";
+    else cout << "4\n";
+}`},
+{t:'ปีอธิกสุรทินแบบ พ.ศ.',lv:2,d:'อ่านปี พ.ศ. แปลงเป็น ค.ศ. (ลบ 543) แล้วพิมพ์ <code>YES</code> ถ้าเป็นปีอธิกสุรทิน คือหาร 4 ลงตัวแต่หาร 100 ไม่ลงตัว หรือหาร 400 ลงตัว',tests:[['2567\n','YES'],['2443\n','NO'],['2543\n','YES'],['2566\n','NO']],hint:'y = be - 543',sol:HEAD+R`int main() {
+    int y;
+    cin >> y;
+    y -= 543;
+    bool leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    cout << (leap ? "YES" : "NO") << "\n";
+}`},
+{t:'ค่าส่งพัสดุ',lv:2,d:'น้ำหนัก w กรัม: ไม่เกิน 100 ก. คิด 20 บาท, ไม่เกิน 500 ก. 35 บาท, ไม่เกิน 1000 ก. 50 บาท, เกิน 1000 ก. คิด 50 บาทบวก 15 บาททุก ๆ 1000 ก. ที่เกิน (เศษของ 1000 คิดเต็ม)',tests:[['100\n','20'],['101\n','35'],['1000\n','50'],['1001\n','65'],['3000\n','80'],['3500\n','95']],hint:'ส่วนที่เกินคิด (w - 1000 + 999) / 1000 ช่วง',sol:HEAD+R`int main() {
+    long long w;
+    cin >> w;
+    if (w <= 100) cout << 20;
+    else if (w <= 500) cout << 35;
+    else if (w <= 1000) cout << 50;
+    else cout << 50 + (w - 1000 + 999) / 1000 * 15;
+    cout << "\n";
+}`}]},
+
+{lv:1,t:'การวนซ้ำ',intro:'for, while และการคิดว่าลูปจะรันกี่รอบ ซึ่งคือจุดเริ่มของการวิเคราะห์ความเร็ว',
+b:[K(HEAD+R`int main() {
+    for (int i = 0; i < 5; i++) cout << i << " ";
+    cout << "\n";
+    long long total = 0;
+    for (int i = 1; i <= 100; i++) total += i;
+    cout << total << "\n";
+    int n = 1;
+    while (n < 1000) n *= 2;
+    cout << n << "\n";
+}`),
+P('<code>for (เริ่ม; เงื่อนไข; ก้าว)</code> ใช้เมื่อรู้จำนวนรอบ <code>while</code> ใช้เมื่อวนจนกว่าเงื่อนไขจะเปลี่ยน <code>break</code> ออกจากลูป <code>continue</code> ข้ามไปรอบถัดไป'),
+H('ไล่หลักของตัวเลข'),
+K(HEAD+R`int main() {
+    long long n = 90517;
+    int digits = 0, sum = 0;
+    while (n > 0) {
+        sum += n % 10;   // หลักสุดท้าย
+        n /= 10;         // ตัดหลักสุดท้ายทิ้ง
+        digits++;
+    }
+    cout << digits << " " << sum << "\n";
+}`),
+H('ตรวจจำนวนเฉพาะถึง √n'),
+P('ถ้า n = a × b แล้วตัวที่เล็กกว่าต้อง ≤ √n จึงวน i ตราบที่ <code>i * i &lt;= n</code> พอ เขียนแบบนี้ดีกว่า <code>i &lt;= sqrt(n)</code> เพราะไม่มีทศนิยมให้คลาด แต่ระวัง <code>i * i</code> ล้น ถ้า n ใหญ่ให้ i เป็น <code>long long</code>'),
+N('ลูปที่รัน 10<sup>8</sup> รอบแบบง่าย ๆ ใช้เวลาราวหนึ่งวินาทีในเครื่องกรรมการ ใช้ตัวเลขนี้ประมาณว่าโค้ดจะทันเวลาไหม')],
+ex:[
+{t:'ผลรวมเลขโดด',lv:1,d:'อ่าน n (0 ≤ n ≤ 10<sup>18</sup>) พิมพ์ผลรวมเลขโดด',tests:[['12345\n','15'],['0\n','0'],['999999999999999999\n','162']],hint:'n % 10 และ n /= 10',sol:HEAD+R`int main() {
+    long long n;
+    cin >> n;
+    int s = 0;
+    while (n > 0) { s += n % 10; n /= 10; }
+    cout << s << "\n";
+}`},
+{t:'สูตรคูณ',lv:1,d:'อ่าน n พิมพ์สูตรคูณแม่ n ตั้งแต่ × 1 ถึง × 12 ในรูป <code>n x i = ผล</code>',tests:[['3\n',Array.from({length:12},(_,i)=>`3 x ${i+1} = ${3*(i+1)}`).join('\n')],['25\n',Array.from({length:12},(_,i)=>`25 x ${i+1} = ${25*(i+1)}`).join('\n')]],hint:'for i จาก 1 ถึง 12',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    for (int i = 1; i <= 12; i++)
+        cout << n << " x " << i << " = " << n * i << "\n";
+}`},
+{t:'จำนวนเฉพาะ',lv:2,d:'อ่าน n (1 ≤ n ≤ 10<sup>12</sup>) พิมพ์ <code>YES</code> ถ้าเป็นจำนวนเฉพาะ',tests:[['2\n','YES'],['1\n','NO'],['1000000007\n','YES'],['999999999989\n','YES'],['999966000289\n','NO']],hint:'ข้อสุดท้ายคือ 999983² ถ้าเงื่อนไขลูปเป็น < แทน <= จะพลาด',sol:HEAD+R`int main() {
+    long long n;
+    cin >> n;
+    bool ok = n >= 2;
+    for (long long i = 2; i * i <= n; i++)
+        if (n % i == 0) { ok = false; break; }
+    cout << (ok ? "YES" : "NO") << "\n";
+}`},
+{t:'ฟีโบนัชชี',lv:1,d:'F<sub>0</sub> = 0, F<sub>1</sub> = 1, F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub> อ่าน n (≤ 90) พิมพ์ F<sub>n</sub>',tests:[['10\n','55'],['0\n','0'],['1\n','1'],['90\n','2880067194370816120']],hint:'เก็บสองค่าล่าสุดใน long long',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    long long a = 0, b = 1;
+    for (int i = 0; i < n; i++) { long long c = a + b; a = b; b = c; }
+    cout << a << "\n";
+}`},
+{t:'ลดจนเป็นศูนย์',lv:2,d:'เริ่มที่ n ถ้าคู่ให้หาร 2 ถ้าคี่ให้ลบ 1 นับจำนวนก้าวจนเหลือ 0',tests:[['14\n','6'],['1\n','1'],['0\n','0'],['1023\n','19'],['1024\n','11']],hint:'while (n > 0)',sol:HEAD+R`int main() {
+    long long n;
+    cin >> n;
+    int steps = 0;
+    while (n > 0) {
+        if (n % 2 == 0) n /= 2; else n--;
+        steps++;
+    }
+    cout << steps << "\n";
+}`}]},
+
+{lv:1,t:'อาร์เรย์และ vector',intro:'เก็บข้อมูลหลายตัวเรียงกัน ใช้ดัชนีเข้าถึงได้ทันที',
+b:[H('vector คืออาร์เรย์ที่ยืดได้'),
+K(HEAD+R`int main() {
+    vector<int> v = {3, 1, 4};
+    v.push_back(1);
+    v.push_back(5);
+    cout << v.size() << " " << v[0] << " " << v.back() << "\n";
+    for (int x : v) cout << x << " ";       // วนทุกตัว
+    cout << "\n";
+    int n = 4;
+    vector<long long> a(n, 0);              // ขนาด n ค่าเริ่ม 0
+    vector<vector<int>> g(2, vector<int>(3, 7));   // ตาราง 2x3
+    cout << a[3] << " " << g[1][2] << "\n";
+}`),
+H('อ่าน n ตัวเข้า vector'),
+K(HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;    // & ทำให้แก้ค่าในเวกเตอร์ได้จริง
+    long long s = 0;
+    for (int x : a) s += x;
+    cout << s << "\n";
+}`,'5\n2 7 1 8 2\n'),
+W('C++ <b>ไม่ตรวจ</b>ว่าดัชนีเกินขอบเขต <code>a[n]</code> ของเวกเตอร์ขนาด n อาจอ่านค่าขยะหรือทำโปรแกรมพังโดยไม่บอก ตรวจขอบลูปให้ดี และตัวแปรภายในฟังก์ชันที่ไม่ได้กำหนดค่าเริ่มจะมีค่าขยะ ส่วนอาร์เรย์ที่ประกาศนอก main จะเป็น 0 เสมอ'),
+P('อาร์เรย์แบบดั้งเดิม <code>int a[100005];</code> ยังเห็นบ่อยในโค้ดนักแข่ง ประกาศไว้นอก <code>main</code> (ตัวแปรโกลบอล) เพื่อให้ใหญ่ได้และเริ่มที่ 0')],
+ex:[
+{t:'กลับลำดับ',lv:1,d:'อ่าน n และ n จำนวน พิมพ์จากท้ายไปหน้า',tests:[['5\n1 2 3 4 5\n','5 4 3 2 1'],['1\n9\n','9']],hint:'for (int i = n - 1; i >= 0; i--)',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    for (int i = n - 1; i >= 0; i--) cout << a[i] << (i ? " " : "\n");
+}`},
+{t:'มากกว่าค่าเฉลี่ย',lv:2,d:'อ่าน n และ n จำนวนเต็ม นับว่ามีกี่ตัวที่มากกว่าค่าเฉลี่ยอย่างแท้จริง ทำด้วยจำนวนเต็มล้วน',tests:[['5\n1 2 3 4 10\n','1'],['4\n1 1 1 1\n','0'],['4\n5 6 1 2\n','2']],hint:'a > sum/n เทียบเท่ากับ a * n > sum ไม่ต้องใช้ทศนิยม',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    long long s = 0;
+    for (auto &x : a) { cin >> x; s += x; }
+    int c = 0;
+    for (long long x : a) if (x * n > s) c++;
+    cout << c << "\n";
+}`},
+{t:'หมุนซ้าย',lv:2,d:'บรรทัดแรก n k (k ≤ 10<sup>9</sup>) บรรทัดที่สองมี n ตัว หมุนไปทางซ้าย k ครั้ง (ตัวหน้าวนไปท้าย) แล้วพิมพ์',tests:[['5 2\n1 2 3 4 5\n','3 4 5 1 2'],['3 1000000000\n1 2 3\n','2 3 1'],['4 0\n9 8 7 6\n','9 8 7 6']],hint:'ตัวที่ i ของผลลัพธ์คือ a[(i + k) % n]',sol:HEAD+R`int main() {
+    int n; long long k;
+    cin >> n >> k;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    k %= n;
+    for (int i = 0; i < n; i++) cout << a[(i + k) % n] << (i + 1 < n ? " " : "\n");
+}`},
+{t:'ทรานสโพส',lv:1,d:'อ่าน n m และตาราง n × m พิมพ์ตาราง m × n ที่สลับแถวกับหลัก',tests:[['2 3\n1 2 3\n4 5 6\n','1 4\n2 5\n3 6'],['1 1\n7\n','7']],hint:'vector<vector<int>> g(n, vector<int>(m))',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> g(n, vector<int>(m));
+    for (auto &row : g) for (auto &x : row) cin >> x;
+    for (int j = 0; j < m; j++)
+        for (int i = 0; i < n; i++) cout << g[i][j] << (i + 1 < n ? " " : "\n");
+}`}]},
+
+{lv:1,t:'สตริงและตัวอักษร',intro:'ใน C++ ตัวอักษรคือตัวเลข (รหัส ASCII) จึงคำนวณกับมันได้',
+b:[K(HEAD+R`int main() {
+    string s = "Olympiad";
+    cout << s.size() << " " << s[0] << " " << s.substr(2, 3) << "\n";
+    s += "!";
+    reverse(s.begin(), s.end());
+    cout << s << "\n";
+    char c = 'c';
+    cout << c - 'a' << " " << char('a' + 25) << " " << (char)toupper(c) << "\n";
+    cout << stoll("12345") + 1 << " " << to_string(42) + "x" << "\n";
+}`),
+P('<code>c - \'a\'</code> แปลงตัวอักษรเป็น 0–25 ใช้ทำตารางนับตัวอักษร <code>int cnt[26]</code> ได้ ฟังก์ชันใน <code>&lt;cctype&gt;</code> ที่ใช้บ่อย: <code>isalpha isdigit isupper tolower toupper</code>'),
+H('อ่านทั้งบรรทัด'),
+P('<code>cin &gt;&gt; s</code> อ่านแค่ถึงช่องว่าง ถ้าต้องการทั้งบรรทัดใช้ <code>getline(cin, s)</code> ระวัง: ถ้าก่อนหน้านั้นใช้ <code>cin &gt;&gt;</code> อ่านตัวเลข จะยังเหลือ <code>\\n</code> ค้าง ต้อง <code>cin.ignore()</code> ก่อน'),
+K(HEAD+R`int main() {
+    int n;
+    string line;
+    cin >> n;
+    cin.ignore();
+    getline(cin, line);
+    cout << n << " | " << line << "\n";
+}`,'3\nhello big world\n'),
+N('C++ ไม่มีจำนวนเต็มใหญ่ไม่จำกัดแบบ Python ถ้าตัวเลขยาวเป็นร้อยหลัก ต้องเก็บเป็นสตริงแล้วบวกทีละหลักเหมือนตั้งบวกด้วยมือ')],
+ex:[
+{t:'นับสระ',lv:1,d:'อ่านคำภาษาอังกฤษตัวเล็ก นับตัว a e i o u',tests:[['programming\n','3'],['rhythm\n','0'],['aeiou\n','5']],hint:'string("aeiou").find(c) != string::npos',sol:HEAD+R`int main() {
+    string s;
+    cin >> s;
+    int c = 0;
+    for (char ch : s) if (string("aeiou").find(ch) != string::npos) c++;
+    cout << c << "\n";
+}`},
+{t:'รหัสซีซาร์',lv:2,d:'อ่าน k (0 ≤ k ≤ 10<sup>9</sup>) และคำตัวเล็ก เลื่อนแต่ละตัวไปข้างหน้า k ตำแหน่งในตัวอักษร (z วนกลับไป a)',tests:[['3\nxyz\n','abc'],['1000000000\nabc\n','mno'],['0\nhello\n','hello']],hint:"ch = 'a' + (ch - 'a' + k) % 26",sol:HEAD+R`int main() {
+    long long k;
+    string s;
+    cin >> k >> s;
+    k %= 26;
+    for (char &ch : s) ch = 'a' + (ch - 'a' + k) % 26;
+    cout << s << "\n";
+}`},
+{t:'พาลินโดรมแบบประโยค',lv:2,d:'อ่านหนึ่งบรรทัด สนใจเฉพาะตัวอักษรและตัวเลข ไม่สนตัวพิมพ์เล็กใหญ่ พิมพ์ <code>YES</code> ถ้าอ่านกลับหลังแล้วเหมือนเดิม',tests:[['A man, a plan, a canal: Panama\n','YES'],['race a car\n','NO'],["No 'x' in Nixon\n",'YES']],hint:'getline แล้วคัดเฉพาะ isalnum แปลงเป็น tolower',sol:HEAD+R`int main() {
+    string line, t;
+    getline(cin, line);
+    for (char c : line) if (isalnum((unsigned char)c)) t += tolower(c);
+    string r(t.rbegin(), t.rend());
+    cout << (t == r ? "YES" : "NO") << "\n";
+}`},
+{t:'บวกเลขยาว',lv:3,d:'อ่านจำนวนเต็มไม่ลบสองตัว บรรทัดละตัว ยาวไม่เกิน 1000 หลัก พิมพ์ผลบวก',tests:[['123\n989\n','1112'],['0\n0\n','0'],['99999999999999999999\n1\n','100000000000000000000']],hint:'กลับสตริงทั้งสอง บวกทีละหลักพร้อมตัวทด แล้วกลับผลลัพธ์',sol:HEAD+R`int main() {
+    string a, b, r;
+    cin >> a >> b;
+    reverse(a.begin(), a.end());
+    reverse(b.begin(), b.end());
+    int carry = 0;
+    for (size_t i = 0; i < max(a.size(), b.size()) || carry; i++) {
+        int d = carry;
+        if (i < a.size()) d += a[i] - '0';
+        if (i < b.size()) d += b[i] - '0';
+        r += char('0' + d % 10);
+        carry = d / 10;
+    }
+    reverse(r.begin(), r.end());
+    cout << r << "\n";
+}`}]},
+
+{lv:1,t:'ฟังก์ชันและการส่งค่าแบบอ้างอิง',intro:'แยกโปรแกรมเป็นชิ้นที่ตั้งชื่อได้ และเข้าใจว่าเมื่อไรฟังก์ชันได้ "สำเนา" เมื่อไรได้ "ของจริง"',
+b:[K(HEAD+R`long long power(long long a, int b) {
+    long long r = 1;
+    while (b--) r *= a;
+    return r;
+}
+
+void addOneCopy(int x) { x++; }    // ได้สำเนา
+void addOneRef(int &x) { x++; }    // ได้ของจริง
+
+int main() {
+    cout << power(2, 40) << "\n";
+    int v = 5;
+    addOneCopy(v); cout << v << "\n";   // 5
+    addOneRef(v);  cout << v << "\n";   // 6
+}`),
+P('ตัวแปรที่ส่งเข้าฟังก์ชันถูก <b>คัดลอก</b> โดยปริยาย ถ้าต้องการให้ฟังก์ชันแก้ค่าเดิมใส่ <code>&amp;</code> หน้าชื่อพารามิเตอร์ และเมื่อส่งเวกเตอร์ใหญ่ให้ใช้ <code>const vector&lt;int&gt; &amp;a</code> เพื่อไม่ต้องคัดลอกทั้งก้อน (คัดลอกเวกเตอร์ 10<sup>6</sup> ตัวทุกครั้งที่เรียกฟังก์ชันคือสาเหตุ TLE ที่พบบ่อย)'),
+H('การเรียกซ้ำ'),
+P('ฟังก์ชันเรียกตัวเองได้ ต้องมีกรณีฐานให้หยุดเสมอ ตัวอย่างคลาสสิกคือขั้นตอนวิธีของยุคลิด gcd(a, b) = gcd(b, a mod b)'),
+K(HEAD+R`long long gcd2(long long a, long long b) {
+    return b == 0 ? a : gcd2(b, a % b);
+}
+int main() {
+    cout << gcd2(84, 36) << " " << gcd(84, 36) << "\n";   // gcd จาก <numeric>
+}`),
+N('C++17 มี <code>gcd</code> และ <code>lcm</code> ใน <code>&lt;numeric&gt;</code> แล้ว แต่เขียนเองเป็นควรเป็นทุกคน')],
+ex:[
+{t:'ห.ร.ม. และ ค.ร.น.',lv:1,d:'อ่าน a b (1 ≤ a, b ≤ 10<sup>9</sup>) พิมพ์ ห.ร.ม. และ ค.ร.น. เขียนฟังก์ชัน gcd เอง',tests:[['12 18\n','6 36'],['1000000000 999999999\n','1 999999999000000000'],['7 7\n','7 7']],hint:'lcm = a / g * b (หารก่อนคูณ ลดโอกาสล้น)',sol:HEAD+R`long long g(long long a, long long b) { return b ? g(b, a % b) : a; }
+int main() {
+    long long a, b;
+    cin >> a >> b;
+    long long d = g(a, b);
+    cout << d << " " << a / d * b << "\n";
+}`},
+{t:'หอคอยฮานอย',lv:2,d:'ย้ายจาน n ใบ (n ≤ 10) จากเสา 1 ไปเสา 3 พิมพ์จำนวนครั้ง แล้วพิมพ์การย้ายแต่ละครั้งเป็น "จาก ไป"',tests:[['1\n','1\n1 3'],['2\n','3\n1 2\n1 3\n2 3'],['3\n','7\n1 3\n1 2\n3 2\n1 3\n2 1\n2 3\n1 3']],hint:'ย้าย n−1 ใบไปเสาพัก ย้ายใบใหญ่สุด แล้วย้าย n−1 ใบตามไป',sol:HEAD+R`vector<pair<int,int>> mv;
+void hanoi(int n, int from, int to, int via) {
+    if (n == 0) return;
+    hanoi(n - 1, from, via, to);
+    mv.push_back({from, to});
+    hanoi(n - 1, via, to, from);
+}
+int main() {
+    int n;
+    cin >> n;
+    hanoi(n, 1, 3, 2);
+    cout << mv.size() << "\n";
+    for (auto [a, b] : mv) cout << a << " " << b << "\n";
+}`},
+{t:'แฟกทอเรียลมอดุโล',lv:1,d:'อ่าน n (0 ≤ n ≤ 10<sup>6</sup>) พิมพ์ n! mod 1,000,000,007',tests:[['5\n','120'],['0\n','1'],['20\n','146326063'],['1000000\n','641102369']],hint:'mod ทุกครั้งที่คูณ ผลคูณสองตัวที่ < 10⁹+7 ยังไม่ล้น long long',sol:HEAD+R`int main() {
+    const long long MOD = 1000000007;
+    int n;
+    cin >> n;
+    long long f = 1;
+    for (int i = 2; i <= n; i++) f = f * i % MOD;
+    cout << f << "\n";
+}`},
+{t:'จำนวนเฉพาะแฝด',lv:2,d:'อ่าน n (≤ 10<sup>5</sup>) นับคู่ (p, p + 2) ที่เป็นจำนวนเฉพาะทั้งคู่และ p + 2 ≤ n เขียนฟังก์ชัน <code>isPrime</code>',tests:[['10\n','2'],['3\n','0'],['100\n','8']],hint:'bool isPrime(int x)',sol:HEAD+R`bool isPrime(int x) {
+    if (x < 2) return false;
+    for (int i = 2; i * i <= x; i++) if (x % i == 0) return false;
+    return true;
+}
+int main() {
+    int n;
+    cin >> n;
+    int c = 0;
+    for (int p = 2; p + 2 <= n; p++) if (isPrime(p) && isPrime(p + 2)) c++;
+    cout << c << "\n";
+}`}]},
+
+{lv:1,t:'STL: sort, pair, map, set',intro:'ไลบรารีมาตรฐานคือสิ่งที่ทำให้ C++ ในสนามแข่งเขียนสั้นเกือบเท่า Python แต่เร็วกว่ามาก',
+b:[H('เรียงลำดับ'),
+K(HEAD+R`int main() {
+    vector<int> a = {5, 2, 9, 1};
+    sort(a.begin(), a.end());                    // น้อยไปมาก
+    sort(a.begin(), a.end(), greater<int>());    // มากไปน้อย
+    for (int x : a) cout << x << " ";
+    cout << "\n";
+    vector<pair<int, string>> p = {{90, "cat"}, {85, "bob"}, {90, "ann"}};
+    sort(p.begin(), p.end(), [](auto &x, auto &y) {
+        if (x.first != y.first) return x.first > y.first;   // คะแนนมากก่อน
+        return x.second < y.second;                         // ชื่อตามพจนานุกรม
+    });
+    for (auto &[s, name] : p) cout << name << " " << s << "\n";
+}`),
+P('<code>pair</code> เก็บสองค่า (<code>.first</code>, <code>.second</code>) และเรียงตามตัวแรกก่อนแล้วตัวที่สอง ตัวเปรียบเทียบเอง (lambda) ต้องคืน <code>true</code> เมื่อ x ควรมาก่อน y และต้องเป็น "น้อยกว่าแท้" ห้ามคืน true เมื่อเท่ากัน'),
+H('map และ set'),
+K(HEAD+R`int main() {
+    map<string, int> cnt;
+    for (string w : {"b", "a", "b", "c"}) cnt[w]++;
+    for (auto &[w, c] : cnt) cout << w << ":" << c << " ";   // เรียงคีย์ให้เอง
+    cout << "\n";
+    set<int> s = {5, 1, 5, 3};
+    s.insert(4);
+    cout << s.size() << " " << s.count(3) << " " << *s.begin() << "\n";
+    auto it = s.lower_bound(2);      // ตัวแรกที่ >= 2
+    cout << *it << "\n";
+}`),
+TB([['โครงสร้าง','ทำอะไรได้','เวลา'],['vector','ต่อท้าย, เข้าถึงด้วยดัชนี','O(1)'],['map / set','เก็บแบบเรียง, ค้นหา, lower_bound','O(log n)'],['unordered_map / set','ค้นหาด้วยแฮช ไม่เรียง','O(1) เฉลี่ย'],['sort','เรียงลำดับ','O(n log n)']]),
+N('<code>map</code> เรียงคีย์ให้เสมอ เหมาะเมื่อต้องการผลเรียง <code>unordered_map</code> เร็วกว่าเมื่อต้องการแค่ค้นหา')],
+ex:[
+{t:'นับคำเรียงตามตัวอักษร',lv:1,d:'อ่าน n และ n คำ พิมพ์แต่ละคำที่ต่างกันพร้อมจำนวนครั้ง เรียงตามพจนานุกรม',tests:[['6\nb a b c a b\n','a 2\nb 3\nc 1'],['2\nzz aa\n','aa 1\nzz 1']],hint:'map<string,int>',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    map<string, int> cnt;
+    for (int i = 0; i < n; i++) { string w; cin >> w; cnt[w]++; }
+    for (auto &[w, c] : cnt) cout << w << " " << c << "\n";
+}`},
+{t:'ค่าที่ไม่ซ้ำ',lv:1,d:'อ่าน n และ n จำนวน พิมพ์จำนวนค่าที่ต่างกัน แล้วพิมพ์ค่าเหล่านั้นเรียงจากน้อยไปมาก',tests:[['6\n5 3 5 1 3 9\n','4\n1 3 5 9'],['3\n2 2 2\n','1\n2']],hint:'set<int> หรือ sort + unique',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    set<int> s;
+    for (int i = 0; i < n; i++) { int x; cin >> x; s.insert(x); }
+    cout << s.size() << "\n";
+    bool first = true;
+    for (int x : s) { cout << (first ? "" : " ") << x; first = false; }
+    cout << "\n";
+}`},
+{t:'จัดอันดับ',lv:2,d:'อ่าน n ตามด้วย n บรรทัด "ชื่อ คะแนน" พิมพ์ชื่อเรียงคะแนนมากไปน้อย ถ้าเท่ากันเรียงชื่อตามพจนานุกรม',tests:[['4\nann 90\nbob 85\ncat 90\ndan 70\n','ann\ncat\nbob\ndan'],['2\nzed 50\namy 50\n','amy\nzed']],hint:'เก็บ pair(-score, name) แล้ว sort ธรรมดาก็ได้',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<pair<int, string>> p(n);
+    for (auto &[s, name] : p) { cin >> name >> s; s = -s; }
+    sort(p.begin(), p.end());
+    for (auto &[s, name] : p) cout << name << "\n";
+}`},
+{t:'กลุ่มอักษรสลับ',lv:2,d:'อ่าน n และ n คำ คำสองคำอยู่กลุ่มเดียวกันถ้าเรียงตัวอักษรใหม่แล้วได้คำเดียวกัน (เช่น eat กับ tea) มีกี่กลุ่ม',tests:[['6\neat tea tan ate nat bat\n','3'],['2\nab ba\n','1']],hint:'ใช้คำที่เรียงตัวอักษรแล้วเป็นคีย์ของ set',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    set<string> g;
+    for (int i = 0; i < n; i++) {
+        string w; cin >> w;
+        sort(w.begin(), w.end());
+        g.insert(w);
+    }
+    cout << g.size() << "\n";
+}`}]},
+
+/* ================= ระดับ 2 ================= */
+{lv:2,t:'ความซับซ้อนและการประมาณเวลา',intro:'นักแข่งดูขอบเขตของ n ก่อนเขียนโค้ด แล้วรู้ทันทีว่าต้องใช้อัลกอริทึมเร็วระดับไหน',
+b:[H('ตารางประจำตัวนักแข่ง'),
+P('C++ ทำงานง่าย ๆ ได้ราว 10<sup>8</sup> ครั้งต่อวินาที เวลาจำกัดส่วนใหญ่อยู่ที่ 1–2 วินาที จึงได้ตารางนี้'),
+TB([['n ไม่เกิน','ความซับซ้อนที่ทัน','ตัวอย่าง'],['10–11','O(n!)','ลองทุกการเรียงสับเปลี่ยน'],['20–25','O(2ⁿ)','ลองทุกเซตย่อย, bitmask DP'],['500','O(n³)','Floyd–Warshall, DP ช่วง'],['5,000','O(n²)','DP สองมิติ'],['10⁶','O(n log n)','เรียงลำดับ, segment tree'],['10⁸','O(n)','ไล่ครั้งเดียว'],['10¹⁸','O(log n), O(1)','binary search, สูตร']]),
+H('แม่แบบสำหรับการแข่ง'),
+K(R`#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<ll> a(n);
+    for (auto &x : a) cin >> x;
+    ll s = 0;
+    for (ll x : a) s += x;
+    cout << s << "\n";
+}`,'4\n1000000000 1000000000 1000000000 1000000000\n'),
+P('<code>typedef long long ll;</code> ช่วยให้พิมพ์สั้นลง ทำนองเดียวกันหลายคนใช้ <code>#define all(v) v.begin(), v.end()</code> ใช้ให้น้อยและอ่านออก โค้ดที่อ่านง่ายดีบักง่าย'),
+H('นับแบบฉลาดแทนการไล่ทุกคู่'),
+P('นับคู่ i &lt; j ที่ (a<sub>i</sub> + a<sub>j</sub>) หารด้วย k ลงตัว ถ้าไล่ทุกคู่คือ O(n²) แต่สังเกตว่าคู่ใช้ได้เมื่อเศษรวมกันได้ 0 หรือ k จึงนับว่ามีเศษแต่ละค่ากี่ตัว แล้วจับคู่เศษ r กับ k − r ได้ใน O(n + k)'),
+N('Python ช้ากว่า C++ ราว 30 เท่าในลูปล้วน ๆ โค้ดที่ทันใน C++ อาจไม่ทันใน Python นี่คือเหตุผลหลักที่นักแข่งใช้ C++ ส่วนในเว็บนี้ โค้ดรันเป็น WebAssembly ช้ากว่าเครื่องจริงราว 1.5–3 เท่า')],
+ex:[
+{t:'ผลรวมห้าแสนตัว',lv:1,d:'อ่าน n (≤ 5×10<sup>5</sup>) และ n จำนวน (≤ 10<sup>9</sup>) พิมพ์ผลรวม ชุดลับมีขนาดเต็ม',tests:[['5\n1 2 3 4 5\n','15']],gen:'bigsum',hint:'อินพุตเร็ว + long long',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    long long s = 0;
+    for (int i = 0; i < n; i++) { long long x; cin >> x; s += x; }
+    cout << s << "\n";
+}`},
+{t:'คู่ที่ผลรวมหาร k ลงตัว',lv:2,d:'อ่าน n k (n ≤ 5×10<sup>5</sup>, k ≤ 10<sup>5</sup>) และ n จำนวนไม่ลบ นับคู่ i &lt; j ที่ a<sub>i</sub> + a<sub>j</sub> หารด้วย k ลงตัว ชุดลับมีขนาดเต็ม O(n²) ไม่ทัน',tests:[['5 3\n1 2 3 4 5\n','4'],['4 2\n2 4 6 8\n','6']],gen:'modpairs',hint:'cnt[r] = จำนวนตัวที่เศษ r จับคู่ r กับ k−r ระวังกรณี r = 0 และ r = k/2',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, k;
+    cin >> n >> k;
+    vector<long long> cnt(k, 0);
+    for (int i = 0; i < n; i++) { long long x; cin >> x; cnt[x % k]++; }
+    long long ans = cnt[0] * (cnt[0] - 1) / 2;
+    for (int r = 1; r < k - r; r++) ans += cnt[r] * cnt[k - r];
+    if (k % 2 == 0) ans += cnt[k / 2] * (cnt[k / 2] - 1) / 2;
+    cout << ans << "\n";
+}`}]},
+
+{lv:2,t:'ผลรวมสะสม',intro:'เตรียมข้อมูล O(n) ครั้งเดียว แล้วตอบผลรวมช่วงใดก็ได้ใน O(1)',
+b:[H('หนึ่งมิติ'),
+P('ให้ P[0] = 0 และ P[i] = a<sub>1</sub> + … + a<sub>i</sub> จะได้ผลรวมช่วง [l, r] = P[r] − P[l − 1] เหมือนหาการกระจัดจากผลต่างของตำแหน่งสองเวลา ไม่ต้องบวกความเร็วทุกช่วงเวลาใหม่'),
+K(HEAD+R`int main() {
+    vector<long long> a = {0, 3, 1, 4, 1, 5, 9};   // ใช้ดัชนี 1..6
+    int n = 6;
+    vector<long long> P(n + 1, 0);
+    for (int i = 1; i <= n; i++) P[i] = P[i - 1] + a[i];
+    cout << P[5] - P[1] << "\n";    // a2 + ... + a5 = 1+4+1+5
+}`),
+H('สองมิติ'),
+P('P[i][j] = g[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1] และผลรวมสี่เหลี่ยม (r1, c1)–(r2, c2) = P[r2][c2] − P[r1−1][c2] − P[r2][c1−1] + P[r1−1][c1−1] (เพิ่มเข้า–ตัดออก)'),
+H('อาร์เรย์ผลต่าง'),
+P('ถ้าต้องบวก v ให้ทั้งช่วง [l, r] หลายครั้ง ทำ D[l] += v, D[r+1] −= v แล้วหาผลรวมสะสมของ D ตอนจบครั้งเดียว'),
+H('ผลรวมสะสมกับ map'),
+P('ช่วง (i, j] มีผลรวม 0 เมื่อ P[i] = P[j] ถ้าจำตำแหน่งแรกที่เจอแต่ละค่าของ P ไว้ใน map ก็หาช่วงผลรวมศูนย์ที่ยาวที่สุดได้ใน O(n log n)')],
+ex:[
+{t:'ผลรวมช่วง',lv:1,d:'อ่าน n q (≤ 2×10<sup>5</sup>) และ n จำนวน (≤ 10<sup>9</sup>) ตามด้วย q บรรทัด l r พิมพ์ผลรวม a<sub>l</sub>..a<sub>r</sub> ชุดลับมีขนาดเต็ม',tests:[['5 3\n1 2 3 4 5\n1 5\n2 4\n3 3\n','15\n9\n3']],gen:'rangesum',hint:'P เป็น long long',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    vector<long long> P(n + 1, 0);
+    for (int i = 1; i <= n; i++) { long long x; cin >> x; P[i] = P[i - 1] + x; }
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << P[r] - P[l - 1] << "\n";
+    }
+}`},
+{t:'ช่วงยาวสุดที่ผลรวมเป็นศูนย์',lv:2,d:'อ่าน n และ n จำนวนเต็ม (ติดลบได้) พิมพ์ความยาวช่วงต่อเนื่องที่ยาวที่สุดซึ่งผลรวมเป็น 0 ถ้าไม่มีพิมพ์ 0',tests:[['6\n1 -1 3 2 -2 -3\n','6'],['3\n1 2 3\n','0'],['5\n4 -4 1 -1 7\n','4']],hint:'map<long long,int> first; first[0] = 0',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    map<long long, int> first;
+    first[0] = 0;
+    long long s = 0;
+    int best = 0;
+    for (int i = 1; i <= n; i++) {
+        long long x; cin >> x; s += x;
+        if (first.count(s)) best = max(best, i - first[s]);
+        else first[s] = i;
+    }
+    cout << best << "\n";
+}`},
+{t:'ทาสีรั้ว',lv:2,d:'รั้ว n ช่องเริ่มที่ 0 มี m คำสั่ง "l r v" บวก v (≤ 10<sup>9</sup>) ทุกช่องใน [l, r] พิมพ์ค่าสุดท้ายทุกช่อง',tests:[['5 3\n1 3 2\n2 5 1\n4 4 10\n','2 3 3 11 1'],['3 2\n1 3 1000000000\n1 3 1000000000\n','2000000000 2000000000 2000000000']],hint:'อาร์เรย์ผลต่าง ชุดที่สองล้น int',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<long long> D(n + 2, 0);
+    while (m--) {
+        int l, r; long long v;
+        cin >> l >> r >> v;
+        D[l] += v; D[r + 1] -= v;
+    }
+    long long cur = 0;
+    for (int i = 1; i <= n; i++) { cur += D[i]; cout << cur << (i < n ? " " : "\n"); }
+}`},
+{t:'ผลรวมสี่เหลี่ยม',lv:2,d:'อ่าน n m q ตาราง n × m และ q บรรทัด r1 c1 r2 c2 พิมพ์ผลรวมในสี่เหลี่ยมนั้น',tests:[['3 3 2\n1 2 3\n4 5 6\n7 8 9\n1 1 2 2\n2 2 3 3\n','12\n28']],hint:'สูตรเพิ่มเข้า–ตัดออก',sol:HEAD+R`int main() {
+    int n, m, q;
+    cin >> n >> m >> q;
+    vector<vector<long long>> P(n + 1, vector<long long>(m + 1, 0));
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++) {
+            long long x; cin >> x;
+            P[i][j] = x + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
+        }
+    while (q--) {
+        int a, b, c, d;
+        cin >> a >> b >> c >> d;
+        cout << P[c][d] - P[a - 1][d] - P[c][b - 1] + P[a - 1][b - 1] << "\n";
+    }
+}`}]},
+
+{lv:2,t:'การค้นหาแบบทวิภาค',intro:'ตัดพื้นที่ค้นหาครึ่งหนึ่งทุกครั้ง 10<sup>18</sup> เหลือราว 60 ก้าว',
+b:[H('lower_bound และ upper_bound'),
+K(HEAD+R`int main() {
+    vector<int> a = {1, 3, 3, 3, 7, 9};
+    int i = lower_bound(a.begin(), a.end(), 3) - a.begin();   // ตัวแรก >= 3
+    int j = upper_bound(a.begin(), a.end(), 3) - a.begin();   // ตัวแรก > 3
+    cout << i << " " << j << " มี 3 อยู่ " << j - i << " ตัว\n";
+    int k = lower_bound(a.begin(), a.end(), 10) - a.begin();
+    cout << k << "\n";   // = a.size() แปลว่าไม่มี
+}`),
+H('ค้นหาคำตอบ'),
+P('ถ้าคำถาม "x ใช้ได้ไหม" มีคำตอบแบบ ได้ ได้ ได้ ไม่ได้ ไม่ได้ (ทางเดียว) ก็ binary search หาจุดเปลี่ยนได้โดยไม่ต้องหาคำตอบตรง ๆ หลักการเดียวกับวิธีแบ่งครึ่งช่วงหารากสมการ'),
+K(HEAD+R`// หา x มากที่สุดที่ ok(x) จริง โดย ok(lo) จริงแน่ ๆ
+bool ok(long long x) { return x * x <= 50; }
+int main() {
+    long long lo = 0, hi = 100;
+    while (lo < hi) {
+        long long mid = lo + (hi - lo + 1) / 2;   // ปัดขึ้น
+        if (ok(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    cout << lo << "\n";
+}`),
+W('ลูปไม่จบเพราะปัด mid ผิดทางคือบั๊กคลาสสิก ถ้าใช้ <code>lo = mid</code> ต้องปัด mid ขึ้น ถ้าใช้ <code>hi = mid</code> ต้องปัดลง และเขียน <code>lo + (hi - lo) / 2</code> เพื่อกันล้นเมื่อ lo + hi เกินขอบเขต')],
+ex:[
+{t:'ตำแหน่งแรกที่ไม่น้อยกว่า',lv:1,d:'อ่าน n q อาร์เรย์ที่เรียงแล้ว และ q คำถาม x พิมพ์ตำแหน่ง (เริ่มที่ 1) ของตัวแรกที่ ≥ x หรือ -1',tests:[['5 3\n1 3 3 7 9\n3\n8\n10\n','2\n5\n-1']],hint:'lower_bound',sol:HEAD+R`int main() {
+    int n, q;
+    cin >> n >> q;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    while (q--) {
+        long long x; cin >> x;
+        int i = lower_bound(a.begin(), a.end(), x) - a.begin();
+        cout << (i == n ? -1 : i + 1) << "\n";
+    }
+}`},
+{t:'คอกวัว',lv:2,d:'มีคอก n คอกที่ตำแหน่ง x<sub>i</sub> ต้องการวางวัว c ตัวให้ระยะห่างที่น้อยที่สุดระหว่างวัวสองตัวมากที่สุด อินพุต n c แล้ว x ทั้ง n ตัว',tests:[['5 3\n1 2 8 4 9\n','3'],['2 2\n0 1000000000\n','1000000000']],hint:'ถามว่า "วางให้ห่างอย่างน้อย d ได้ไหม" ตอบด้วยการวางแบบละโมบจากซ้าย',sol:HEAD+R`int main() {
+    int n, c;
+    cin >> n >> c;
+    vector<long long> x(n);
+    for (auto &v : x) cin >> v;
+    sort(x.begin(), x.end());
+    auto ok = [&](long long d) {
+        int cnt = 1; long long last = x[0];
+        for (int i = 1; i < n; i++) if (x[i] - last >= d) { cnt++; last = x[i]; }
+        return cnt >= c;
+    };
+    long long lo = 0, hi = x[n - 1] - x[0];
+    while (lo < hi) {
+        long long mid = lo + (hi - lo + 1) / 2;
+        if (ok(mid)) lo = mid; else hi = mid - 1;
+    }
+    cout << lo << "\n";
+}`},
+{t:'รากที่สามจำนวนเต็ม',lv:2,d:'อ่าน n (0 ≤ n ≤ 10<sup>18</sup>) พิมพ์ ⌊∛n⌋ ห้ามใช้ทศนิยม',tests:[['27\n','3'],['26\n','2'],['1000000000000000000\n','1000000'],['999999999999999999\n','999999'],['0\n','0']],hint:'hi = 1000001 แล้ว mid*mid*mid ยังไม่ล้น long long',sol:HEAD+R`int main() {
+    long long n;
+    cin >> n;
+    long long lo = 0, hi = 1000001;
+    while (lo < hi) {
+        long long m = lo + (hi - lo + 1) / 2;
+        if (m * m * m <= n) lo = m; else hi = m - 1;
+    }
+    cout << lo << "\n";
+}`},
+{t:'แบ่งงานให้ k คน',lv:3,d:'มีงาน n ชิ้นเรียงกัน ใช้เวลา a<sub>i</sub> แบ่งเป็น k ช่วงต่อเนื่องให้ k คน ทำพร้อมกัน ให้ผลรวมของช่วงที่มากที่สุดน้อยที่สุด อินพุต n k แล้ว a',tests:[['5 2\n7 2 5 10 8\n','18'],['4 4\n1 2 3 4\n','4'],['3 1\n1 2 3\n','6']],hint:'"ทำให้ทุกช่วง ≤ T ด้วย k คนได้ไหม" ตอบด้วยละโมบ แล้ว binary search หา T น้อยสุด',sol:HEAD+R`int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    auto ok = [&](long long T) {
+        int parts = 1; long long cur = 0;
+        for (long long x : a) {
+            if (x > T) return false;
+            if (cur + x > T) { parts++; cur = 0; }
+            cur += x;
+        }
+        return parts <= k;
+    };
+    long long lo = 0, hi = accumulate(a.begin(), a.end(), 0LL);
+    while (lo < hi) {
+        long long mid = lo + (hi - lo) / 2;
+        if (ok(mid)) hi = mid; else lo = mid + 1;
+    }
+    cout << lo << "\n";
+}`}]},
+
+{lv:2,t:'สองพอยน์เตอร์และหน้าต่างเลื่อน',intro:'สองตัวชี้ที่เดินหน้าอย่างเดียว เปลี่ยนงาน O(n²) เป็น O(n)',
+b:[P('ให้ l, r เป็นขอบหน้าต่าง ขยาย r ทีละช่อง เมื่อหน้าต่างผิดเงื่อนไขก็หด l จนถูก เพราะทั้งคู่ไม่เคยถอยหลัง รวมแล้วขยับไม่เกิน 2n ครั้ง'),
+K(HEAD+R`int main() {
+    vector<int> a = {2, 1, 5, 1, 3, 2};
+    int S = 7, l = 0, best = 0;
+    long long s = 0;
+    for (int r = 0; r < (int)a.size(); r++) {
+        s += a[r];
+        while (s > S) s -= a[l++];
+        best = max(best, r - l + 1);
+    }
+    cout << best << "\n";   // ช่วงยาวสุดที่ผลรวม <= 7
+}`),
+P('หลังหด l เสร็จ ทุกช่วงที่จบที่ r และเริ่มตั้งแต่ l ถึง r ใช้ได้หมด จึงนับจำนวนช่วงที่ใช้ได้ด้วยการบวก r − l + 1 ได้เลย'),
+N('ใช้ได้เมื่อมีสมบัติทางเดียว เช่น ตัวเลขเป็นบวก (ขยายแล้วผลรวมไม่ลด) ถ้ามีค่าติดลบ ให้กลับไปคิดด้วยผลรวมสะสม')],
+ex:[
+{t:'ช่วงสั้นสุดที่ผลรวมถึง S',lv:2,d:'อ่าน n S และ n จำนวนเต็มบวก พิมพ์ความยาวช่วงต่อเนื่องที่สั้นที่สุดซึ่งผลรวม ≥ S หรือ 0 ถ้าไม่มี',tests:[['6 7\n2 3 1 2 4 3\n','2'],['3 100\n1 2 3\n','0'],['1 5\n5\n','1']],hint:'ตราบที่ผลรวม ≥ S ให้บันทึกความยาวแล้วหด l',sol:HEAD+R`int main() {
+    int n; long long S;
+    cin >> n >> S;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    int l = 0, best = INT_MAX;
+    long long s = 0;
+    for (int r = 0; r < n; r++) {
+        s += a[r];
+        while (s >= S) { best = min(best, r - l + 1); s -= a[l++]; }
+    }
+    cout << (best == INT_MAX ? 0 : best) << "\n";
+}`},
+{t:'นับช่วงที่ผลรวมไม่เกิน S',lv:2,d:'อ่าน n S และ n จำนวนเต็มบวก นับจำนวนช่วงต่อเนื่องที่ผลรวม ≤ S',tests:[['4 5\n1 2 3 4\n','6'],['3 0\n1 1 1\n','0'],['3 10\n1 1 1\n','6']],hint:'บวก r − l + 1 ทุกครั้งหลังหด',sol:HEAD+R`int main() {
+    int n; long long S;
+    cin >> n >> S;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    long long s = 0, cnt = 0;
+    int l = 0;
+    for (int r = 0; r < n; r++) {
+        s += a[r];
+        while (l <= r && s > S) s -= a[l++];
+        cnt += r - l + 1;
+    }
+    cout << cnt << "\n";
+}`},
+{t:'จำนวนชนิดในหน้าต่าง',lv:2,d:'อ่าน n k และ n จำนวน พิมพ์จำนวนค่าที่ต่างกันในทุกหน้าต่างยาว k',tests:[['7 3\n1 2 1 3 4 2 3\n','2 3 3 3 3'],['3 3\n5 5 5\n','1']],hint:'map นับความถี่ เมื่อความถี่ลดเหลือ 0 ให้ลบคีย์ทิ้ง ขนาด map คือคำตอบ',sol:HEAD+R`int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    map<int, int> cnt;
+    vector<int> out;
+    for (int i = 0; i < n; i++) {
+        cnt[a[i]]++;
+        if (i >= k && --cnt[a[i - k]] == 0) cnt.erase(a[i - k]);
+        if (i >= k - 1) out.push_back(cnt.size());
+    }
+    for (size_t i = 0; i < out.size(); i++) cout << out[i] << (i + 1 < out.size() ? " " : "\n");
+}`}]},
+
+{lv:2,t:'ค้นหาทุกกรณีและการย้อนรอย',intro:'เมื่อ n เล็ก การลองทุกความเป็นไปได้อย่างเป็นระบบคือคำตอบที่ถูกและง่ายที่สุด',
+b:[H('ทุกเซตย่อยด้วยบิต'),
+P('เซตย่อยของ n สิ่งมี 2<sup>n</sup> แบบ แทนแต่ละแบบด้วยจำนวนเต็ม mask ที่บิต i เป็น 1 เมื่อเลือกสิ่งที่ i'),
+K(HEAD+R`int main() {
+    vector<int> a = {3, 5, 7};
+    int n = a.size();
+    for (int mask = 0; mask < (1 << n); mask++) {
+        int s = 0;
+        for (int i = 0; i < n; i++)
+            if (mask >> i & 1) s += a[i];
+        cout << mask << ":" << s << " ";
+    }
+    cout << "\n";
+}`),
+H('การย้อนรอย'),
+P('เลือกทีละขั้น ลองตัวเลือกหนึ่ง เรียกซ้ำไปขั้นถัดไป แล้วถอนการเลือกเมื่อกลับมา ตัดกิ่งที่รู้แน่ว่าไปต่อไม่ได้ให้เร็วที่สุด'),
+K(HEAD+R`int n = 3;
+vector<int> cur;
+vector<bool> used(4, false);
+void go() {
+    if ((int)cur.size() == n) {
+        for (int x : cur) cout << x << " ";
+        cout << "\n";
+        return;
+    }
+    for (int v = 1; v <= n; v++) if (!used[v]) {
+        used[v] = true; cur.push_back(v);   // เลือก
+        go();                               // สำรวจ
+        cur.pop_back(); used[v] = false;    // ถอน
+    }
+}
+int main() { go(); }`),
+P('ไลบรารีมี <code>next_permutation</code> ที่ไล่การเรียงสับเปลี่ยนถัดไปตามพจนานุกรมให้ และจัดการตัวซ้ำได้ถูกต้อง ต้องเรียงก่อนเริ่ม'),
+W('การเรียกซ้ำลึกมาก (เช่น 10<sup>6</sup> ชั้น) อาจทำให้สแตกเต็มและโปรแกรมพัง ในการค้นหาทุกกรณีความลึกเท่ากับ n ซึ่งเล็กจึงไม่มีปัญหา แต่ DFS บนกราฟใหญ่ให้ระวัง')],
+ex:[
+{t:'สตริงไบนารีไม่มี 1 ติดกัน',lv:1,d:'อ่าน n (1 ≤ n ≤ 15) พิมพ์สตริงไบนารียาว n ทุกตัวที่ไม่มี 1 สองตัวติดกัน เรียงตามพจนานุกรม',tests:[['3\n','000\n001\n010\n100\n101'],['1\n','0\n1']],hint:'ย้อนรอยใส่ 0 ก่อน แล้วใส่ 1 เฉพาะเมื่อตัวก่อนหน้าไม่ใช่ 1',sol:HEAD+R`int n;
+string s;
+void go() {
+    if ((int)s.size() == n) { cout << s << "\n"; return; }
+    s += '0'; go(); s.pop_back();
+    if (s.empty() || s.back() != '1') { s += '1'; go(); s.pop_back(); }
+}
+int main() { cin >> n; go(); }`},
+{t:'N ราชินี',lv:3,d:'นับวิธีวางราชินี n ตัว (n ≤ 12) บนกระดาน n × n โดยไม่กินกัน',tests:[['4\n','2'],['1\n','1'],['8\n','92'],['10\n','724'],['12\n','14200']],hint:'วางทีละแถว เก็บหลักและทแยงสองทิศที่ถูกใช้ในอาร์เรย์ bool',sol:HEAD+R`int n, ans = 0;
+bool col[12], d1[24], d2[24];
+void go(int r) {
+    if (r == n) { ans++; return; }
+    for (int c = 0; c < n; c++) {
+        if (col[c] || d1[r + c] || d2[r - c + n]) continue;
+        col[c] = d1[r + c] = d2[r - c + n] = true;
+        go(r + 1);
+        col[c] = d1[r + c] = d2[r - c + n] = false;
+    }
+}
+int main() { cin >> n; go(0); cout << ans << "\n"; }`},
+{t:'ผลรวมใกล้ T ที่สุด',lv:2,d:'อ่าน n T (n ≤ 20) และ n จำนวนเต็มบวก เลือกเซตย่อย (ว่างได้) ที่ผลรวมมากที่สุดแต่ไม่เกิน T',tests:[['5 10\n3 5 7 8 12\n','10'],['3 1\n5 6 7\n','0'],['2 100\n60 40\n','100']],hint:'ไล่ mask ทั้ง 2ⁿ แบบ',sol:HEAD+R`int main() {
+    int n; long long T;
+    cin >> n >> T;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    long long best = 0;
+    for (int mask = 0; mask < (1 << n); mask++) {
+        long long s = 0;
+        for (int i = 0; i < n; i++) if (mask >> i & 1) s += a[i];
+        if (s <= T) best = max(best, s);
+    }
+    cout << best << "\n";
+}`},
+{t:'เรียงตัวอักษรใหม่ทุกแบบ',lv:1,d:'อ่านคำ (ยาว ≤ 8 อาจมีตัวซ้ำ) พิมพ์ทุกการเรียงที่ต่างกัน เรียงตามพจนานุกรม บรรทัดละคำ',tests:[['aba\n','aab\naba\nbaa'],['ab\n','ab\nba']],hint:'sort แล้ว do { ... } while (next_permutation(...))',sol:HEAD+R`int main() {
+    string s;
+    cin >> s;
+    sort(s.begin(), s.end());
+    do cout << s << "\n"; while (next_permutation(s.begin(), s.end()));
+}`}]},
+
+{lv:2,t:'อัลกอริทึมละโมบ',intro:'เลือกสิ่งที่ดีที่สุดในตอนนี้ แล้วพิสูจน์ว่าไม่เสียโอกาสในภายหลัง',
+b:[P('ละโมบเร็วและสั้น แต่ผิดได้ง่าย เหรียญ {1, 3, 4} ทอน 6 ถ้าหยิบเหรียญใหญ่สุดก่อนได้ 4 + 1 + 1 สามเหรียญ แต่ 3 + 3 ใช้แค่สอง ก่อนเชื่อวิธีละโมบต้องพิสูจน์'),
+H('การพิสูจน์แบบสลับ'),
+P('สมมติคำตอบที่ดีที่สุดไม่ได้เลือกแบบละโมบ แล้วแสดงว่าสลับให้เป็นแบบละโมบได้โดยไม่แย่ลง ตัวอย่าง: ให้บริการลูกค้าที่ใช้เวลาสั้นก่อนจะลดเวลารอรวม เพราะถ้ามีคนนาน a ยืนก่อนคนสั้น b ติดกัน การสลับลดเวลารอรวมลง a − b'),
+K(HEAD+R`int main() {
+    // เลือกกิจกรรมไม่ทับกันให้มากที่สุด: เรียงตามเวลาจบ
+    vector<pair<int,int>> act = {{1,4},{3,5},{0,6},{5,7},{8,9},{5,9}};
+    sort(act.begin(), act.end(), [](auto &a, auto &b) { return a.second < b.second; });
+    int end = -1, cnt = 0;
+    for (auto [s, e] : act) if (s >= end) { cnt++; end = e; }
+    cout << cnt << "\n";
+}`),
+N('ทดสอบความคิดละโมบด้วยตัวอย่างเล็ก ๆ ที่พยายามหักล้าง ถ้าหาตัวอย่างค้านได้ มักต้องเปลี่ยนไปใช้ Dynamic Programming')],
+ex:[
+{t:'ต่อแถวให้รอน้อยที่สุด',lv:1,d:'มี n คน คนที่ i ใช้เวลารับบริการ t<sub>i</sub> จัดลำดับให้ผลรวมของเวลาที่แต่ละคนรอก่อนได้รับบริการน้อยที่สุด พิมพ์ผลรวมนั้น',tests:[['3\n3 1 2\n','4'],['1\n5\n','0'],['4\n2 2 2 2\n','12']],hint:'เรียงจากน้อยไปมาก คนที่ i รอเท่ากับผลรวมของคนก่อนหน้า',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<long long> t(n);
+    for (auto &x : t) cin >> x;
+    sort(t.begin(), t.end());
+    long long wait = 0, cur = 0;
+    for (long long x : t) { wait += cur; cur += x; }
+    cout << wait << "\n";
+}`},
+{t:'ปักหมุดน้อยที่สุด',lv:2,d:'มี n ช่วงปิด [l, r] หาจำนวนจุดน้อยที่สุดที่ทุกช่วงมีจุดอย่างน้อยหนึ่งจุด',tests:[['3\n1 3\n2 5\n4 6\n','2'],['2\n1 2\n3 4\n','2'],['3\n1 10\n2 3\n4 5\n','2']],hint:'เรียงตามปลายขวา ปักที่ปลายขวาของช่วงแรกที่ยังไม่มีหมุด',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<pair<long long,long long>> v(n);
+    for (auto &[l, r] : v) cin >> l >> r;
+    sort(v.begin(), v.end(), [](auto &a, auto &b) { return a.second < b.second; });
+    long long pin = LLONG_MIN; int cnt = 0;
+    for (auto [l, r] : v) if (l > pin) { pin = r; cnt++; }
+    cout << cnt << "\n";
+}`},
+{t:'เรือข้ามฟาก',lv:2,d:'อ่าน n C และน้ำหนัก n คน (แต่ละคน ≤ C) เรือลำหนึ่งรับไม่เกิน 2 คน น้ำหนักรวม ≤ C ใช้เรือน้อยที่สุดกี่ลำ',tests:[['4 3\n3 2 2 1\n','3'],['2 10\n5 5\n','1'],['5 5\n1 2 3 4 5\n','3']],hint:'คนหนักสุดจับคู่กับคนเบาสุดถ้าได้',sol:HEAD+R`int main() {
+    int n; long long C;
+    cin >> n >> C;
+    vector<long long> w(n);
+    for (auto &x : w) cin >> x;
+    sort(w.begin(), w.end());
+    int i = 0, j = n - 1, boats = 0;
+    while (i <= j) {
+        if (i < j && w[i] + w[j] <= C) i++;
+        j--; boats++;
+    }
+    cout << boats << "\n";
+}`}]},
+
+/* ================= ระดับ 3 ================= */
+{lv:3,t:'stack, queue และ deque',intro:'โครงสร้างพื้นฐานที่ทำให้หลายปัญหาเหลือ O(n) โดยเฉพาะเทคนิคสแตกทางเดียว',
+b:[K(HEAD+R`int main() {
+    stack<int> st;  st.push(1); st.push(2);
+    cout << st.top() << " ";  st.pop();
+    queue<int> q;   q.push(1); q.push(2);
+    cout << q.front() << " "; q.pop();
+    deque<int> dq;  dq.push_back(3); dq.push_front(0);
+    cout << dq.front() << " " << dq.back() << "\n";
+}`),
+H('สแตกทางเดียว'),
+P('หาตัวแรกทางซ้ายที่เล็กกว่าของทุกตัว: เก็บค่าที่ "ยังมีโอกาสเป็นคำตอบ" ไว้ในสแตกเรียงเพิ่มขึ้น เมื่อเจอค่าใหม่ x ให้ทิ้งทุกตัวที่ ≥ x ออก เพราะ x อยู่ใกล้กว่าและเล็กกว่า ตัวที่ถูกทิ้งจะไม่มีวันเป็นคำตอบให้ใครอีก แต่ละตัวเข้าและออกครั้งเดียว รวม O(n)'),
+K(HEAD+R`int main() {
+    vector<int> a = {4, 5, 2, 10, 8, 3};
+    stack<int> st;
+    for (int x : a) {
+        while (!st.empty() && st.top() >= x) st.pop();
+        cout << (st.empty() ? -1 : st.top()) << " ";
+        st.push(x);
+    }
+    cout << "\n";
+}`),
+H('ค่าน้อยสุดในหน้าต่างด้วย deque'),
+P('เก็บดัชนีใน deque ให้ค่าเพิ่มขึ้นจากหน้าไปหลัง ตัวหน้าสุดคือค่าน้อยสุดของหน้าต่าง ดัชนีที่หลุดหน้าต่างทิ้งจากหน้า ค่าที่ใหญ่กว่าตัวใหม่ทิ้งจากหลัง')],
+ex:[
+{t:'วงเล็บสมดุล',lv:1,d:'อ่านสตริงที่มีแต่ <code>()[]{}</code> พิมพ์ <code>YES</code> ถ้าจับคู่ถูกต้อง',tests:[['([]{})\n','YES'],['([)]\n','NO'],['((\n','NO'],[')(\n','NO'],['{[()()]}\n','YES']],hint:'เปิด push ปิดต้องตรงกับ top',sol:HEAD+R`int main() {
+    string s;
+    cin >> s;
+    stack<char> st;
+    bool ok = true;
+    for (char c : s) {
+        if (c == '(' || c == '[' || c == '{') st.push(c);
+        else {
+            char want = c == ')' ? '(' : c == ']' ? '[' : '{';
+            if (st.empty() || st.top() != want) { ok = false; break; }
+            st.pop();
+        }
+    }
+    cout << (ok && st.empty() ? "YES" : "NO") << "\n";
+}`},
+{t:'ตัวแรกทางซ้ายที่เล็กกว่า',lv:2,d:'อ่าน n และ n จำนวน สำหรับแต่ละตัวพิมพ์ค่าของตัวแรกทางซ้ายที่เล็กกว่า หรือ -1',tests:[['6\n4 5 2 10 8 3\n','-1 4 -1 2 2 2'],['3\n1 1 1\n','-1 -1 -1']],hint:'สแตกทางเดียวในบทเรียน',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    stack<long long> st;
+    for (int i = 0; i < n; i++) {
+        long long x; cin >> x;
+        while (!st.empty() && st.top() >= x) st.pop();
+        cout << (st.empty() ? -1 : st.top()) << (i + 1 < n ? " " : "\n");
+        st.push(x);
+    }
+}`},
+{t:'ค่าน้อยสุดในหน้าต่าง',lv:2,d:'อ่าน n k (≤ 2×10<sup>5</sup>) และ n จำนวน พิมพ์ค่าน้อยสุดของทุกหน้าต่างยาว k ชุดลับมีขนาดเต็ม',tests:[['8 3\n1 3 -1 -3 5 3 6 7\n','-1 -3 -3 -3 3 3']],gen:'winmin',hint:'deque เก็บดัชนี',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, k;
+    cin >> n >> k;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    deque<int> dq;
+    string out;
+    for (int i = 0; i < n; i++) {
+        while (!dq.empty() && a[dq.back()] >= a[i]) dq.pop_back();
+        dq.push_back(i);
+        if (dq.front() <= i - k) dq.pop_front();
+        if (i >= k - 1) { out += to_string(a[dq.front()]); out += (i + 1 < n ? ' ' : '\n'); }
+    }
+    cout << out;
+}`},
+{t:'สี่เหลี่ยมใหญ่สุดในฮิสโทแกรม',lv:3,d:'แท่งกว้าง 1 สูง h<sub>1</sub>..h<sub>n</sub> หาพื้นที่สี่เหลี่ยมมุมฉากใหญ่สุดที่อยู่ใต้แท่ง',tests:[['7\n2 1 4 5 1 3 3\n','8'],['1\n5\n','5'],['4\n2 2 2 2\n','8']],hint:'สแตกดัชนีที่ความสูงเพิ่มขึ้น เมื่อ pop รู้ทั้งขอบซ้ายและขวาของแท่งนั้น',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<long long> h(n + 1, 0);
+    for (int i = 0; i < n; i++) cin >> h[i];
+    stack<int> st;
+    long long best = 0;
+    for (int i = 0; i <= n; i++) {
+        while (!st.empty() && h[st.top()] >= h[i]) {
+            long long height = h[st.top()]; st.pop();
+            int left = st.empty() ? 0 : st.top() + 1;
+            best = max(best, height * (i - left));
+        }
+        st.push(i);
+    }
+    cout << best << "\n";
+}`}]},
+
+{lv:3,t:'priority_queue',intro:'หยิบตัวที่มากที่สุด (หรือน้อยที่สุด) ออกได้ใน O(log n) แม้ข้อมูลเปลี่ยนไปเรื่อย ๆ',
+b:[K(HEAD+R`int main() {
+    priority_queue<int> mx;                              // มากสุดอยู่บน
+    for (int x : {5, 1, 8, 3}) mx.push(x);
+    cout << mx.top() << "\n";
+    priority_queue<int, vector<int>, greater<int>> mn;   // น้อยสุดอยู่บน
+    for (int x : {5, 1, 8, 3}) mn.push(x);
+    while (!mn.empty()) { cout << mn.top() << " "; mn.pop(); }
+    cout << "\n";
+    priority_queue<pair<int,string>> pq;                 // เรียงตาม first
+    pq.push({2, "งาน B"}); pq.push({9, "งาน A"});
+    cout << pq.top().second << "\n";
+}`),
+P('ค่าเริ่มต้นของ C++ เป็น <b>max-heap</b> (ตรงข้ามกับ heapq ของ Python) ถ้าต้องการ min-heap ใช้ <code>greater&lt;&gt;</code> หรือใส่ค่าติดลบ'),
+H('เทคนิคเก็บ k ตัวที่ใหญ่ที่สุด'),
+P('ใช้ min-heap ขนาด k ใส่ค่าใหม่ ถ้าเกิน k ก็ pop ตัวเล็กสุดทิ้ง ตัวบนสุดคือตัวที่ใหญ่เป็นอันดับ k เสมอ ใช้หน่วยความจำ O(k) และเวลา O(log k) ต่อค่า'),
+N('ฮีปคือหัวใจของ Dijkstra การจำลองเหตุการณ์ตามเวลา และการรวมสองตัวที่เล็กที่สุดซ้ำ ๆ')],
+ex:[
+{t:'อันดับ k แบบสด',lv:2,d:'อ่าน n k และ n จำนวนทีละตัว หลังอ่านแต่ละตัวพิมพ์ค่าที่ใหญ่เป็นอันดับ k ในบรรดาที่อ่านมา หรือ -1 ถ้ายังมีไม่ถึง k ตัว',tests:[['5 2\n4 1 7 3 8\n','-1 1 4 4 7'],['3 1\n5 2 9\n','5 5 9']],hint:'min-heap ขนาด k',sol:HEAD+R`int main() {
+    int n, k;
+    cin >> n >> k;
+    priority_queue<long long, vector<long long>, greater<long long>> pq;
+    for (int i = 0; i < n; i++) {
+        long long x; cin >> x;
+        pq.push(x);
+        if ((int)pq.size() > k) pq.pop();
+        cout << ((int)pq.size() < k ? -1 : pq.top()) << (i + 1 < n ? " " : "\n");
+    }
+}`},
+{t:'ต่อเชือก',lv:2,d:'มีเชือก n เส้น การต่อสองเส้นเสียเท่าผลรวมความยาว ต่อจนเหลือเส้นเดียว ค่าใช้จ่ายรวมน้อยสุดเท่าใด',tests:[['4\n4 3 2 6\n','29'],['1\n10\n','0'],['3\n1000000000 1000000000 1000000000\n','5000000000']],hint:'ต่อสองเส้นที่สั้นที่สุดเสมอ และใช้ long long',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    priority_queue<long long, vector<long long>, greater<long long>> pq;
+    for (int i = 0; i < n; i++) { long long x; cin >> x; pq.push(x); }
+    long long total = 0;
+    while (pq.size() > 1) {
+        long long a = pq.top(); pq.pop();
+        long long b = pq.top(); pq.pop();
+        total += a + b; pq.push(a + b);
+    }
+    cout << total << "\n";
+}`},
+{t:'ห้องประชุมน้อยที่สุด',lv:2,d:'มีการประชุม n รายการ [s, e) (ห้องว่างทันทีที่เวลา e) ต้องใช้ห้องอย่างน้อยกี่ห้อง',tests:[['3\n0 30\n5 10\n15 20\n','2'],['2\n1 5\n5 10\n','1'],['3\n1 4\n2 5\n3 6\n','3']],hint:'เรียงตามเวลาเริ่ม เก็บเวลาจบของห้องที่ใช้อยู่ใน min-heap',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<pair<long long,long long>> m(n);
+    for (auto &[s, e] : m) cin >> s >> e;
+    sort(m.begin(), m.end());
+    priority_queue<long long, vector<long long>, greater<long long>> ends;
+    for (auto [s, e] : m) {
+        if (!ends.empty() && ends.top() <= s) ends.pop();
+        ends.push(e);
+    }
+    cout << ends.size() << "\n";
+}`}]},
+
+{lv:3,t:'กราฟ: BFS และ DFS',intro:'ถนน เพื่อน เขาวงกต และสถานะของเกม ล้วนเป็นจุดยอดกับเส้นเชื่อม',
+b:[H('เก็บกราฟ'),
+K(HEAD+R`int main() {
+    int n = 5;
+    vector<vector<int>> adj(n + 1);
+    vector<pair<int,int>> edges = {{1,2},{2,3},{1,4},{4,3},{3,5}};
+    for (auto [u, v] : edges) { adj[u].push_back(v); adj[v].push_back(u); }
+    for (int v : adj[3]) cout << v << " ";
+    cout << "\n";
+}`),
+H('BFS: ระยะสั้นสุดเมื่อเส้นไม่มีน้ำหนัก'),
+P('BFS ขยายออกเป็นชั้น ๆ เหมือนคลื่นวงน้ำ จุดที่ถึงก่อนจึงอยู่ใกล้กว่าเสมอ O(n + m)'),
+K(HEAD+R`int main() {
+    vector<vector<int>> adj = {{}, {2, 4}, {1, 3}, {2, 4, 5}, {1, 3}, {3}};
+    vector<int> dist(6, -1);
+    queue<int> q;
+    dist[1] = 0; q.push(1);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : adj[u]) if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
+    }
+    for (int i = 1; i <= 5; i++) cout << dist[i] << " ";
+    cout << "\n";
+}`),
+H('DFS และการระบายสี'),
+P('DFS ลงลึกก่อน ใช้นับองค์ประกอบเชื่อมโยง ตรวจวงวน และตรวจกราฟสองส่วน (ระบายสีสองสีให้เส้นทุกเส้นเชื่อมต่างสี ถ้าเจอเส้นที่สองปลายสีเดียวกัน แปลว่าไม่ใช่กราฟสองส่วน) BFS ก็ระบายสีได้เหมือนกันและไม่เสี่ยงสแตกเต็ม'),
+H('BFS บนตาราง'),
+P('ช่องในตารางคือจุดยอด เพื่อนบ้านคือ 4 ทิศ ใช้อาร์เรย์ <code>dr[] = {1,-1,0,0}</code> และ <code>dc[] = {0,0,1,-1}</code> แล้ววนสี่รอบ อย่าลืมเช็กขอบตารางก่อนเข้าถึง')],
+ex:[
+{t:'องค์ประกอบเชื่อมโยง',lv:1,d:'อ่าน n m และ m เส้นไม่มีทิศ นับจำนวนกลุ่มของจุดที่เชื่อมถึงกัน',tests:[['6 3\n1 2\n2 3\n4 5\n','3'],['3 0\n','3']],hint:'ไล่ทุกจุด เจอจุดที่ยังไม่เคยไปให้นับ +1 แล้ว BFS',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < m; i++) { int u, v; cin >> u >> v; adj[u].push_back(v); adj[v].push_back(u); }
+    vector<bool> seen(n + 1, false);
+    int comps = 0;
+    for (int s = 1; s <= n; s++) {
+        if (seen[s]) continue;
+        comps++;
+        queue<int> q; q.push(s); seen[s] = true;
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : adj[u]) if (!seen[v]) { seen[v] = true; q.push(v); }
+        }
+    }
+    cout << comps << "\n";
+}`},
+{t:'เขาวงกต',lv:2,d:'อ่าน r c และตารางที่มี S E <code>.</code> <code>#</code> เดินขึ้นลงซ้ายขวา พิมพ์จำนวนก้าวน้อยสุดจาก S ถึง E หรือ -1',tests:[['3 4\nS.#.\n.##.\n...E\n','5'],['2 2\nS#\n#E\n','-1']],hint:'BFS บนตาราง',sol:HEAD+R`int main() {
+    int r, c;
+    cin >> r >> c;
+    vector<string> g(r);
+    for (auto &row : g) cin >> row;
+    int sr = 0, sc = 0, er = 0, ec = 0;
+    for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) {
+        if (g[i][j] == 'S') { sr = i; sc = j; }
+        if (g[i][j] == 'E') { er = i; ec = j; }
+    }
+    vector<vector<int>> d(r, vector<int>(c, -1));
+    int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+    queue<pair<int,int>> q;
+    d[sr][sc] = 0; q.push({sr, sc});
+    while (!q.empty()) {
+        auto [a, b] = q.front(); q.pop();
+        for (int k = 0; k < 4; k++) {
+            int x = a + dr[k], y = b + dc[k];
+            if (x < 0 || y < 0 || x >= r || y >= c || g[x][y] == '#' || d[x][y] != -1) continue;
+            d[x][y] = d[a][b] + 1; q.push({x, y});
+        }
+    }
+    cout << d[er][ec] << "\n";
+}`},
+{t:'กราฟสองส่วน',lv:2,d:'อ่าน n m และ m เส้นไม่มีทิศ ระบายสีจุดด้วยสองสีให้ทุกเส้นเชื่อมจุดต่างสีได้ไหม พิมพ์ <code>YES</code>/<code>NO</code>',tests:[['4 4\n1 2\n2 3\n3 4\n4 1\n','YES'],['3 3\n1 2\n2 3\n3 1\n','NO'],['2 0\n','YES']],hint:'BFS ระบายสีทีละองค์ประกอบ',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < m; i++) { int u, v; cin >> u >> v; adj[u].push_back(v); adj[v].push_back(u); }
+    vector<int> col(n + 1, -1);
+    bool ok = true;
+    for (int s = 1; s <= n && ok; s++) {
+        if (col[s] != -1) continue;
+        queue<int> q; q.push(s); col[s] = 0;
+        while (!q.empty() && ok) {
+            int u = q.front(); q.pop();
+            for (int v : adj[u]) {
+                if (col[v] == -1) { col[v] = col[u] ^ 1; q.push(v); }
+                else if (col[v] == col[u]) ok = false;
+            }
+        }
+    }
+    cout << (ok ? "YES" : "NO") << "\n";
+}`},
+{t:'เรียงทอพอโลยี',lv:3,d:'มีงาน n งาน เงื่อนไข m ข้อ "a b" คืองาน a ต้องทำก่อน b พิมพ์ลำดับที่น้อยที่สุดตามพจนานุกรม หรือ -1 ถ้ามีวงวน',tests:[['4 3\n1 2\n1 3\n3 2\n','1 3 2 4'],['2 2\n1 2\n2 1\n','-1']],hint:'Kahn + min-heap',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    vector<int> indeg(n + 1, 0);
+    for (int i = 0; i < m; i++) { int a, b; cin >> a >> b; adj[a].push_back(b); indeg[b]++; }
+    priority_queue<int, vector<int>, greater<int>> pq;
+    for (int v = 1; v <= n; v++) if (!indeg[v]) pq.push(v);
+    vector<int> order;
+    while (!pq.empty()) {
+        int u = pq.top(); pq.pop();
+        order.push_back(u);
+        for (int v : adj[u]) if (--indeg[v] == 0) pq.push(v);
+    }
+    if ((int)order.size() < n) { cout << -1 << "\n"; return 0; }
+    for (int i = 0; i < n; i++) cout << order[i] << (i + 1 < n ? " " : "\n");
+}`}]},
+
+{lv:3,t:'เส้นทางสั้นที่สุด',intro:'Dijkstra สำหรับน้ำหนักไม่ติดลบ, Floyd–Warshall สำหรับทุกคู่ และ Bellman–Ford เมื่อมีน้ำหนักลบ',
+b:[H('Dijkstra'),
+P('ดึงจุดที่ระยะน้อยที่สุดออกจากฮีป แล้วผ่อนคลายเส้นที่ออกจากมัน O((n + m) log n) ใช้ได้เมื่อน้ำหนักทุกเส้น ≥ 0'),
+K(HEAD+R`typedef long long ll;
+int main() {
+    int n = 4;
+    vector<vector<pair<int,ll>>> adj(n + 1);
+    auto add = [&](int u, int v, ll w) { adj[u].push_back({v, w}); adj[v].push_back({u, w}); };
+    add(1, 2, 4); add(1, 3, 1); add(3, 2, 2); add(2, 4, 5);
+    vector<ll> dist(n + 1, LLONG_MAX);
+    priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<>> pq;
+    dist[1] = 0; pq.push({0, 1});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;            // ข้อมูลเก่า ข้าม
+        for (auto [v, w] : adj[u])
+            if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+    }
+    for (int i = 1; i <= n; i++) cout << dist[i] << " ";
+    cout << "\n";
+}`),
+H('Floyd–Warshall'),
+P('<code>d[i][j] = min(d[i][j], d[i][k] + d[k][j])</code> โดย k อยู่นอกสุด แปลว่า "อนุญาตให้ผ่านจุด 1..k" O(n³) ใช้กับ n ≤ 500 ระวังค่าอนันต์: ถ้าตั้งเป็น <code>LLONG_MAX</code> แล้วบวกกันจะล้น ให้ใช้ค่าอย่าง <code>1e18</code> และเช็กก่อนบวก'),
+H('Bellman–Ford และวงวนลบ'),
+P('ผ่อนคลายทุกเส้น n − 1 รอบ O(nm) ถ้ารอบที่ n ยังมีระยะที่ลดลงได้ แปลว่ามีวงวนที่ผลรวมน้ำหนักติดลบ (เดินวนได้ระยะลดลงไม่สิ้นสุด) เริ่มทุกจุดที่ 0 เพื่อตรวจวงวนลบที่ไหนก็ได้ในกราฟ')],
+ex:[
+{t:'Dijkstra',lv:2,d:'อ่าน n m s และ m เส้นไม่มีทิศ u v w (0 ≤ w ≤ 10<sup>9</sup>) พิมพ์ระยะสั้นสุดจาก s ไปจุด 1..n หรือ -1 ถ้าไปไม่ถึง',tests:[['4 4 1\n1 2 4\n1 3 1\n3 2 2\n2 4 5\n','0 3 1 8'],['3 1 1\n1 2 7\n','0 7 -1'],['3 2 1\n1 2 1000000000\n2 3 1000000000\n','0 1000000000 2000000000']],hint:'แม่แบบในบทเรียน ระยะเป็น long long',sol:HEAD+R`typedef long long ll;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, s;
+    cin >> n >> m >> s;
+    vector<vector<pair<int,ll>>> adj(n + 1);
+    for (int i = 0; i < m; i++) { int u, v; ll w; cin >> u >> v >> w; adj[u].push_back({v, w}); adj[v].push_back({u, w}); }
+    vector<ll> dist(n + 1, LLONG_MAX);
+    priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<>> pq;
+    dist[s] = 0; pq.push({0, s});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u]) if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+    }
+    for (int i = 1; i <= n; i++) cout << (dist[i] == LLONG_MAX ? -1 : dist[i]) << (i < n ? " " : "\n");
+}`},
+{t:'Floyd–Warshall',lv:2,d:'อ่าน n m q (n ≤ 200) m เส้นมีทิศ u v w และ q คำถาม u v พิมพ์ระยะสั้นสุดหรือ -1',tests:[['3 3 3\n1 2 5\n2 3 2\n1 3 10\n1 3\n3 1\n2 2\n','7\n-1\n0']],hint:'INF = 1e18 และเก็บเส้นที่เบาสุดถ้ามีซ้ำ',sol:HEAD+R`typedef long long ll;
+int main() {
+    int n, m, q;
+    cin >> n >> m >> q;
+    const ll INF = 1e18;
+    vector<vector<ll>> d(n + 1, vector<ll>(n + 1, INF));
+    for (int i = 1; i <= n; i++) d[i][i] = 0;
+    for (int i = 0; i < m; i++) { int u, v; ll w; cin >> u >> v >> w; d[u][v] = min(d[u][v], w); }
+    for (int k = 1; k <= n; k++)
+        for (int i = 1; i <= n; i++) if (d[i][k] < INF)
+            for (int j = 1; j <= n; j++)
+                if (d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
+    while (q--) { int u, v; cin >> u >> v; cout << (d[u][v] >= INF ? -1 : d[u][v]) << "\n"; }
+}`},
+{t:'วงวนลบ',lv:3,d:'อ่าน n m และ m เส้นมีทิศ u v w (w ติดลบได้) พิมพ์ <code>YES</code> ถ้ากราฟมีวงวนที่ผลรวมน้ำหนักติดลบ',tests:[['3 3\n1 2 1\n2 3 -1\n3 1 -1\n','YES'],['3 3\n1 2 1\n2 3 -1\n3 1 1\n','NO'],['2 1\n1 2 -5\n','NO']],hint:'Bellman–Ford เริ่ม dist ทุกจุด = 0 แล้วดูว่ารอบที่ n ยังลดได้ไหม',sol:HEAD+R`typedef long long ll;
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<array<ll,3>> e(m);
+    for (auto &x : e) cin >> x[0] >> x[1] >> x[2];
+    vector<ll> d(n + 1, 0);
+    bool changed = false;
+    for (int it = 0; it < n; it++) {
+        changed = false;
+        for (auto &[u, v, w] : e) if (d[u] + w < d[v]) { d[v] = d[u] + w; changed = true; }
+        if (!changed) break;
+    }
+    cout << (changed ? "YES" : "NO") << "\n";
+}`}]},
+
+{lv:3,t:'Union–Find และ MST',intro:'รวมกลุ่มและถามว่า "อยู่กลุ่มเดียวกันไหม" ในเวลาแทบคงที่',
+b:[K(HEAD+R`vector<int> par, sz;
+int find(int x) { return par[x] == x ? x : par[x] = find(par[x]); }   // บีบเส้นทาง
+bool unite(int a, int b) {
+    a = find(a); b = find(b);
+    if (a == b) return false;
+    if (sz[a] < sz[b]) swap(a, b);    // ต้นเล็กไปต่อต้นใหญ่
+    par[b] = a; sz[a] += sz[b];
+    return true;
+}
+int main() {
+    int n = 6;
+    par.resize(n + 1); sz.assign(n + 1, 1);
+    iota(par.begin(), par.end(), 0);
+    unite(1, 2); unite(3, 4); unite(2, 4);
+    cout << (find(1) == find(3)) << " " << (find(1) == find(5)) << " " << sz[find(1)] << "\n";
+}`),
+P('<b>บีบเส้นทาง</b> ให้ทุกจุดระหว่างทางชี้ตรงไปที่ราก และ <b>รวมตามขนาด</b> ทำให้ต้นไม้ไม่สูง สองเทคนิครวมกันทำให้แต่ละคำสั่งเร็วจนถือว่าเป็น O(1) ได้'),
+H('Kruskal'),
+P('ต้นไม้แผ่ทั่วน้อยสุด (MST) คือชุดเส้นที่เชื่อมทุกจุดด้วยน้ำหนักรวมน้อยที่สุด เรียงเส้นจากเบาไปหนัก แล้วหยิบเส้นที่สองปลายยังอยู่คนละกลุ่ม ความถูกต้องมาจากสมบัติการตัด: เส้นเบาที่สุดที่ข้ามรอยตัดใด ๆ อยู่ใน MST เสมอ')],
+ex:[
+{t:'กลุ่มที่ใหญ่ที่สุด',lv:2,d:'มีคน n คน และคำสั่ง q ข้อ "a b" ให้ a กับ b อยู่กลุ่มเดียวกัน หลังแต่ละคำสั่งพิมพ์ขนาดของกลุ่มที่ใหญ่ที่สุด',tests:[['5 3\n1 2\n3 4\n2 4\n','2\n2\n4'],['3 2\n1 2\n2 1\n','2\n2']],hint:'DSU รวมตามขนาด แล้วจำค่ามากสุดไว้',sol:HEAD+R`vector<int> par, sz;
+int find(int x) { while (par[x] != x) x = par[x] = par[par[x]]; return x; }
+int main() {
+    int n, q;
+    cin >> n >> q;
+    par.resize(n + 1); sz.assign(n + 1, 1);
+    iota(par.begin(), par.end(), 0);
+    int best = 1;
+    while (q--) {
+        int a, b; cin >> a >> b;
+        a = find(a); b = find(b);
+        if (a != b) {
+            if (sz[a] < sz[b]) swap(a, b);
+            par[b] = a; sz[a] += sz[b];
+            best = max(best, sz[a]);
+        }
+        cout << best << "\n";
+    }
+}`},
+{t:'สร้างถนนราคาถูกสุด',lv:2,d:'อ่าน n m และ m เส้น u v w พิมพ์น้ำหนักรวมของ MST หรือ -1 ถ้าเชื่อมทุกเมืองไม่ได้',tests:[['4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 4\n1 3 5\n','6'],['3 1\n1 2 5\n','-1'],['1 0\n','0']],hint:'Kruskal และนับว่าได้ n − 1 เส้นหรือไม่',sol:HEAD+R`vector<int> par;
+int find(int x) { while (par[x] != x) x = par[x] = par[par[x]]; return x; }
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<array<long long,3>> e(m);
+    for (auto &x : e) cin >> x[1] >> x[2] >> x[0];
+    sort(e.begin(), e.end());
+    par.resize(n + 1);
+    iota(par.begin(), par.end(), 0);
+    long long total = 0; int used = 0;
+    for (auto &[w, u, v] : e) {
+        int a = find(u), b = find(v);
+        if (a != b) { par[a] = b; total += w; used++; }
+    }
+    cout << (used == n - 1 ? total : -1) << "\n";
+}`}]},
+
+{lv:3,t:'Dynamic Programming 1',intro:'แบ่งปัญหาเป็นปัญหาย่อยที่ซ้อนกัน แก้แต่ละปัญหาย่อยครั้งเดียวแล้วจำไว้ หัวข้อที่ออกสอบมากที่สุด',
+b:[H('สามคำถามก่อนเขียน DP'),
+UL(['<b>สถานะ</b>: dp[i] หมายถึงอะไร เขียนเป็นประโยคให้ชัด เช่น "จำนวนวิธีขึ้นถึงขั้น i"','<b>การเปลี่ยนสถานะ</b>: dp[i] คำนวณจากสถานะที่เล็กกว่าอย่างไร ดูที่ "ก้าวสุดท้าย" ว่ามาจากไหนได้บ้าง','<b>กรณีฐานและลำดับ</b>: เริ่มจากค่าใด และต้องคำนวณตามลำดับไหนเพื่อให้ค่าที่ต้องใช้พร้อมก่อน']),
+P('เหมือนตั้งความสัมพันธ์เวียนเกิดในฟิสิกส์ (เช่น วิธีเชิงตัวเลขที่ x<sub>n+1</sub> ขึ้นกับ x<sub>n</sub>) แล้วไล่ค่าจากเงื่อนไขเริ่มต้น'),
+H('นับจำนวนวิธีทอนเหรียญ'),
+P('dp[x] = จำนวนวิธีทอน x โดยไม่สนลำดับ วนเหรียญไว้วงนอก เพื่อให้แต่ละวิธีถูกนับครั้งเดียว (ถ้าวน x ไว้นอก จะนับ 1+2 กับ 2+1 แยกกัน)'),
+K(HEAD+R`int main() {
+    const int MOD = 1e9 + 7;
+    vector<int> coins = {1, 2, 5};
+    int X = 5;
+    vector<long long> dp(X + 1, 0);
+    dp[0] = 1;
+    for (int c : coins)
+        for (int x = c; x <= X; x++) dp[x] = (dp[x] + dp[x - c]) % MOD;
+    cout << dp[X] << "\n";
+}`),
+H('Knapsack 0/1'),
+P('dp[c] = มูลค่ามากสุดเมื่อใช้ความจุไม่เกิน c ไล่ของทีละชิ้น วน c จาก<b>มากไปน้อย</b> เพื่อไม่ให้ใช้ชิ้นเดิมซ้ำ'),
+K(HEAD+R`int main() {
+    vector<pair<int,int>> items = {{1,1},{3,4},{4,5},{5,7}};   // น้ำหนัก, มูลค่า
+    int W = 7;
+    vector<long long> dp(W + 1, 0);
+    for (auto [w, v] : items)
+        for (int c = W; c >= w; c--) dp[c] = max(dp[c], dp[c - w] + v);
+    cout << dp[W] << "\n";
+}`),
+H('ระยะแก้ไข (Edit Distance)'),
+P('dp[i][j] = จำนวนครั้งน้อยสุดที่ต้องแทรก ลบ หรือแทนตัวอักษร เพื่อเปลี่ยน a[0..i) เป็น b[0..j) ถ้า a[i−1] = b[j−1] ได้ dp[i−1][j−1] ไม่อย่างนั้น 1 + min ของสามทาง'),
+H('LIS แบบ O(n log n)'),
+P('tails[k] = ค่าท้ายที่เล็กที่สุดของลำดับเพิ่มยาว k + 1 ที่เจอมา tails เพิ่มขึ้นเสมอ จึงใช้ <code>lower_bound</code> หาตำแหน่งที่จะแทนค่าใหม่ได้')],
+ex:[
+{t:'บันไดมีขั้นพัง',lv:2,d:'ขึ้นบันได n ขั้น ก้าวละ 1 หรือ 2 ขั้น ห้ามเหยียบขั้นที่พัง k ขั้น (บรรทัดที่สองบอกตำแหน่ง) มีกี่วิธีถึงขั้น n ตอบ mod 1,000,000,007',tests:[['6 1\n3\n','4'],['2 0\n\n','2'],['1 1\n1\n','0']],hint:'dp[i] = 0 ถ้าขั้น i พัง ไม่อย่างนั้น dp[i−1] + dp[i−2]',sol:HEAD+R`int main() {
+    const long long MOD = 1e9 + 7;
+    int n, k;
+    cin >> n >> k;
+    vector<bool> broken(n + 1, false);
+    for (int i = 0; i < k; i++) { int x; cin >> x; broken[x] = true; }
+    vector<long long> dp(n + 1, 0);
+    dp[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        if (broken[i]) continue;
+        dp[i] = dp[i - 1];
+        if (i >= 2) dp[i] = (dp[i] + dp[i - 2]) % MOD;
+    }
+    cout << dp[n] << "\n";
+}`},
+{t:'จำนวนวิธีทอนเหรียญ',lv:2,d:'อ่าน n X (X ≤ 10<sup>5</sup>) และชนิดเหรียญ n ชนิด (ใช้ซ้ำได้ ไม่สนลำดับ) นับจำนวนวิธีทอน X ตอบ mod 1,000,000,007',tests:[['3 5\n1 2 5\n','4'],['1 3\n2\n','0'],['2 0\n1 2\n','1']],hint:'ตัวอย่างในบทเรียน',sol:HEAD+R`int main() {
+    const long long MOD = 1e9 + 7;
+    int n, X;
+    cin >> n >> X;
+    vector<int> c(n);
+    for (auto &x : c) cin >> x;
+    vector<long long> dp(X + 1, 0);
+    dp[0] = 1;
+    for (int coin : c)
+        for (int x = coin; x <= X; x++) dp[x] = (dp[x] + dp[x - coin]) % MOD;
+    cout << dp[X] << "\n";
+}`},
+{t:'กระเป๋าเป้ 0/1',lv:2,d:'อ่าน n W (n ≤ 1000, W ≤ 10<sup>5</sup>) และ n บรรทัด w v พิมพ์มูลค่ารวมมากสุดที่น้ำหนักไม่เกิน W',tests:[['4 7\n1 1\n3 4\n4 5\n5 7\n','9'],['1 5\n6 100\n','0']],hint:'dp หนึ่งมิติ วน c ถอยหลัง',sol:HEAD+R`int main() {
+    int n, W;
+    cin >> n >> W;
+    vector<long long> dp(W + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int w; long long v; cin >> w >> v;
+        for (int c = W; c >= w; c--) dp[c] = max(dp[c], dp[c - w] + v);
+    }
+    cout << dp[W] << "\n";
+}`},
+{t:'ระยะแก้ไข',lv:2,d:'อ่านสตริงสองบรรทัด (ยาว ≤ 2000) พิมพ์จำนวนการแทรก ลบ หรือแทนตัวอักษรน้อยที่สุดที่เปลี่ยนสตริงแรกเป็นสตริงที่สอง',tests:[['kitten\nsitting\n','3'],['abc\nabc\n','0'],['intention\nexecution\n','5']],hint:'dp[i][0] = i, dp[0][j] = j',sol:HEAD+R`int main() {
+    string a, b;
+    cin >> a >> b;
+    int n = a.size(), m = b.size();
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1));
+    for (int i = 0; i <= n; i++) dp[i][0] = i;
+    for (int j = 0; j <= m; j++) dp[0][j] = j;
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            dp[i][j] = a[i - 1] == b[j - 1] ? dp[i - 1][j - 1]
+                     : 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});
+    cout << dp[n][m] << "\n";
+}`},
+{t:'ลำดับย่อยเพิ่มยาวสุด',lv:3,d:'อ่าน n (≤ 2×10<sup>5</sup>) และ n จำนวน พิมพ์ความยาวลำดับย่อยที่เพิ่มขึ้นอย่างแท้จริงที่ยาวที่สุด ชุดลับมีขนาดเต็ม',tests:[['8\n10 9 2 5 3 7 101 18\n','4'],['3\n5 5 5\n','1']],gen:'lis',hint:'tails + lower_bound',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> tails;
+    for (int i = 0; i < n; i++) {
+        long long x; cin >> x;
+        auto it = lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) tails.push_back(x); else *it = x;
+    }
+    cout << tails.size() << "\n";
+}`}]},
+
+{lv:3,t:'Dynamic Programming 2',intro:'DP บนตาราง บนช่วง บนเซต และบนต้นไม้ สี่รูปแบบที่ข้อสอบ TOI ชอบ',
+b:[H('DP บนตาราง'),
+P('dp[i][j] = ค่าที่ดีที่สุดเมื่อมาถึงช่อง (i, j) ถ้าเดินได้แค่ขวาและลง ช่องนั้นมาจากบนหรือซ้ายเท่านั้น'),
+H('DP บนช่วง'),
+P('dp[i][j] = คำตอบของช่วง i..j คำนวณจากช่วงที่สั้นกว่า จึงต้องไล่ตามความยาวช่วงจากสั้นไปยาว ตัวอย่าง: ตรวจว่า s[i..j] เป็นพาลินโดรมไหม pal[i][j] = (s[i] == s[j]) && pal[i+1][j−1]'),
+H('Bitmask DP'),
+P('ใช้บิตของจำนวนเต็มแทนเซตของสิ่งที่ "ทำไปแล้ว" ปัญหาคนขายของเดินทาง: dp[mask][v] = ระยะสั้นสุดที่ไปครบทุกเมืองใน mask และจบที่ v ขนาดสถานะ 2<sup>n</sup> × n เวลา O(2<sup>n</sup> n²) n = 15 ใช้ราว 7 ล้านขั้น ทันสบายใน C++'),
+K(HEAD+R`int main() {
+    int mask = 0b1011;
+    cout << (mask >> 2 & 1) << " ";        // มีสมาชิก 2 ไหม: 0
+    mask |= 1 << 2;                        // เพิ่มสมาชิก 2
+    cout << mask << " " << __builtin_popcount(mask) << "\n";
+}`),
+H('DP บนต้นไม้'),
+P('คำนวณจากใบขึ้นหาราก เส้นผ่านศูนย์กลางของต้นไม้ (ทางเดินยาวที่สุด) หาได้จาก: สำหรับแต่ละจุด เก็บทางลงที่ยาวที่สุด down[v] แล้วทางที่ผ่าน v คือผลรวมของทางลงสองเส้นที่ยาวที่สุดผ่านลูกต่างกัน เพื่อเลี่ยงการเรียกซ้ำลึก ให้ BFS หาลำดับจากราก แล้วไล่ลำดับนั้นย้อนกลับ')],
+ex:[
+{t:'เก็บเหรียญในตาราง',lv:2,d:'อ่าน n m และตารางตัวเลข เดินจากซ้ายบนไปขวาล่าง (ขวาหรือลง) เก็บค่าทุกช่องที่ผ่าน ได้ผลรวมมากที่สุดเท่าใด',tests:[['3 3\n1 3 1\n1 5 1\n4 2 1\n','12'],['1 1\n7\n','7']],hint:'dp[i][j] = g[i][j] + max(บน, ซ้าย)',sol:HEAD+R`int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<long long>> dp(n, vector<long long>(m));
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) {
+            long long x; cin >> x;
+            long long best = LLONG_MIN;
+            if (i) best = max(best, dp[i - 1][j]);
+            if (j) best = max(best, dp[i][j - 1]);
+            dp[i][j] = x + (best == LLONG_MIN ? 0 : best);
+        }
+    cout << dp[n - 1][m - 1] << "\n";
+}`},
+{t:'ตัดเป็นพาลินโดรม',lv:3,d:'อ่านสตริง (ยาว ≤ 2000) ตัดน้อยที่สุดกี่ครั้งให้ทุกชิ้นเป็นพาลินโดรม',tests:[['aab\n','1'],['a\n','0'],['abcba\n','0'],['abcd\n','3']],hint:'pal[i][j] ด้วย DP ช่วง แล้ว cut[j] = min(cut[i−1] + 1) ทุก i ที่ s[i..j] เป็นพาลินโดรม',sol:HEAD+R`int main() {
+    string s;
+    cin >> s;
+    int n = s.size();
+    vector<vector<char>> pal(n, vector<char>(n, 0));
+    for (int len = 1; len <= n; len++)
+        for (int i = 0; i + len - 1 < n; i++) {
+            int j = i + len - 1;
+            pal[i][j] = s[i] == s[j] && (len <= 2 || pal[i + 1][j - 1]);
+        }
+    vector<int> cut(n);
+    for (int j = 0; j < n; j++) {
+        cut[j] = INT_MAX;
+        for (int i = 0; i <= j; i++)
+            if (pal[i][j]) cut[j] = min(cut[j], i == 0 ? 0 : cut[i - 1] + 1);
+    }
+    cout << cut[n - 1] << "\n";
+}`},
+{t:'คนขายของเดินทาง',lv:3,d:'อ่าน n (≤ 15) และเมทริกซ์ระยะ n × n เริ่มที่เมือง 1 ไปทุกเมืองครั้งเดียวแล้วกลับเมือง 1 พิมพ์ระยะรวมน้อยที่สุด',tests:[['4\n0 10 15 20\n10 0 35 25\n15 35 0 30\n20 25 30 0\n','80'],['1\n0\n','0'],['2\n0 3\n4 0\n','7']],hint:'dp[1][0] = 0 แล้วเติมเมืองทีละเมือง',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<vector<long long>> d(n, vector<long long>(n));
+    for (auto &r : d) for (auto &x : r) cin >> x;
+    const long long INF = 1e18;
+    vector<vector<long long>> dp(1 << n, vector<long long>(n, INF));
+    dp[1][0] = 0;
+    for (int mask = 1; mask < (1 << n); mask++)
+        for (int v = 0; v < n; v++) {
+            if (dp[mask][v] >= INF) continue;
+            for (int u = 0; u < n; u++) {
+                if (mask >> u & 1) continue;
+                int nm = mask | (1 << u);
+                dp[nm][u] = min(dp[nm][u], dp[mask][v] + d[v][u]);
+            }
+        }
+    long long ans = INF;
+    for (int v = 0; v < n; v++) ans = min(ans, dp[(1 << n) - 1][v] + d[v][0]);
+    cout << ans << "\n";
+}`},
+{t:'เส้นผ่านศูนย์กลางต้นไม้',lv:3,d:'อ่าน n (≤ 2×10<sup>5</sup>) และ n − 1 เส้น u v w หาทางเดินระหว่างสองจุดที่ผลรวมน้ำหนักมากที่สุด',tests:[['5\n1 2 3\n2 3 4\n2 4 2\n4 5 6\n','12'],['1\n','0'],['2\n1 2 1000000000\n','1000000000']],hint:'BFS หาลำดับจากราก ไล่ย้อน เก็บทางลงยาวสุดสองอันดับแรกของแต่ละจุด',sol:HEAD+R`typedef long long ll;
+int main() {
+    int n;
+    cin >> n;
+    vector<vector<pair<int,ll>>> adj(n + 1);
+    for (int i = 0; i < n - 1; i++) { int u, v; ll w; cin >> u >> v >> w; adj[u].push_back({v, w}); adj[v].push_back({u, w}); }
+    vector<int> order, par(n + 1, 0);
+    vector<ll> pw(n + 1, 0);
+    order.push_back(1); par[1] = -1;
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (auto [v, w] : adj[u]) if (v != par[u]) { par[v] = u; pw[v] = w; order.push_back(v); }
+    }
+    vector<ll> down(n + 1, 0);
+    ll best = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int u = order[i];
+        ll a = 0, b = 0;
+        for (auto [v, w] : adj[u]) if (v != par[u]) {
+            ll c = down[v] + w;
+            if (c > a) { b = a; a = c; } else if (c > b) b = c;
+        }
+        down[u] = a;
+        best = max(best, a + b);
+    }
+    cout << best << "\n";
+}`}]},
+
+{lv:3,t:'Fenwick Tree และ Segment Tree',intro:'แก้ค่าและถามผลของช่วง ทั้งสองอย่างใน O(log n) — อาวุธหลักของข้อยากใน TOI',
+b:[H('Fenwick Tree'),
+P('ช่อง i เก็บผลรวมของช่วงยาว <code>i &amp; -i</code> ที่จบที่ i การเดินขึ้นคือบวกบิตต่ำสุด การเดินลงคือลบบิตต่ำสุด สั้นที่สุดในบรรดาโครงสร้างช่วง แต่ทำได้เฉพาะสิ่งที่ "ลบออกได้" อย่างผลรวม'),
+K(HEAD+R`struct BIT {
+    int n; vector<long long> t;
+    BIT(int n) : n(n), t(n + 1, 0) {}
+    void add(int i, long long v) { for (; i <= n; i += i & -i) t[i] += v; }
+    long long sum(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }
+};
+int main() {
+    BIT b(8);
+    int a[] = {5, 3, 7, 9, 6, 4, 1, 2};
+    for (int i = 0; i < 8; i++) b.add(i + 1, a[i]);
+    cout << b.sum(4) << " " << b.sum(6) - b.sum(2) << "\n";
+}`),
+H('Segment Tree'),
+P('ต้นไม้ไบนารีที่แต่ละโหนดเก็บคำตอบของช่วงของมัน ใช้กับการรวมแบบใดก็ได้ที่จัดกลุ่มได้ (min, max, gcd, ผลรวม) ใบอยู่ที่ตำแหน่ง n..2n−1 และโหนด i มีลูก 2i, 2i+1 เขียนแบบวนลูปได้สั้นมาก'),
+H('Lazy Propagation'),
+P('ถ้าต้อง "บวก v ทั้งช่วง" แล้วถาม "ผลรวมของช่วง" การแก้ใบทีละใบช้าเกินไป เทคนิค lazy คือแปะป้าย "ยังค้างบวก v" ไว้ที่โหนดที่ครอบช่วงทั้งก้อน แล้วค่อยส่งต่อให้ลูกเมื่อจำเป็นต้องลงไปลึกกว่านั้น ทั้งแก้และถามยังเป็น O(log n) นี่คือหัวข้อที่แยกคนได้เหรียญออกจากคนไม่ได้ในหลายปี'),
+N('นับคู่สลับที่ i &lt; j ที่ a<sub>i</sub> &gt; a<sub>j</sub>: บีบค่าเป็นอันดับ 1..m ก่อน แล้วไล่จากซ้าย ใช้ BIT ถามว่าในตัวที่ผ่านมามีกี่ตัวที่มากกว่าตัวปัจจุบัน')],
+ex:[
+{t:'แก้ค่าและถามผลรวม',lv:2,d:'อ่าน n q และ n จำนวน ตามด้วยคำสั่ง <code>1 i x</code> (บวก x ให้ a<sub>i</sub>) หรือ <code>2 l r</code> (พิมพ์ผลรวม a<sub>l</sub>..a<sub>r</sub>)',tests:[['5 4\n1 2 3 4 5\n2 1 5\n1 3 10\n2 2 4\n2 3 3\n','15\n19\n13']],hint:'BIT',sol:HEAD+R`int n;
+vector<long long> t;
+void add(int i, long long v) { for (; i <= n; i += i & -i) t[i] += v; }
+long long sum(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int q;
+    cin >> n >> q;
+    t.assign(n + 1, 0);
+    for (int i = 1; i <= n; i++) { long long x; cin >> x; add(i, x); }
+    while (q--) {
+        int op; long long a, b;
+        cin >> op >> a >> b;
+        if (op == 1) add(a, b);
+        else cout << sum(b) - sum(a - 1) << "\n";
+    }
+}`},
+{t:'ค่าน้อยสุดในช่วง',lv:2,d:'อ่าน n q และ n จำนวน คำสั่ง <code>1 i x</code> (ตั้ง a<sub>i</sub> = x) หรือ <code>2 l r</code> (พิมพ์ min ของ a<sub>l</sub>..a<sub>r</sub>)',tests:[['5 4\n5 3 8 6 1\n2 1 3\n1 2 10\n2 1 3\n2 1 5\n','3\n5\n1']],hint:'segment tree แบบวนลูป',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    vector<long long> t(2 * n);
+    for (int i = 0; i < n; i++) cin >> t[n + i];
+    for (int i = n - 1; i > 0; i--) t[i] = min(t[2 * i], t[2 * i + 1]);
+    while (q--) {
+        int op; long long a, b;
+        cin >> op >> a >> b;
+        if (op == 1) {
+            int i = a - 1 + n; t[i] = b;
+            for (i >>= 1; i; i >>= 1) t[i] = min(t[2 * i], t[2 * i + 1]);
+        } else {
+            long long res = LLONG_MAX;
+            for (int l = a - 1 + n, r = b + n; l < r; l >>= 1, r >>= 1) {
+                if (l & 1) res = min(res, t[l++]);
+                if (r & 1) res = min(res, t[--r]);
+            }
+            cout << res << "\n";
+        }
+    }
+}`},
+{t:'นับคู่สลับที่',lv:3,d:'อ่าน n (≤ 2×10<sup>5</sup>) และ n จำนวน นับคู่ i &lt; j ที่ a<sub>i</sub> &gt; a<sub>j</sub> ชุดลับมีขนาดเต็ม',tests:[['5\n2 4 1 3 5\n','3'],['3\n1 1 1\n','0']],gen:'inv',hint:'บีบค่าด้วย sort + unique + lower_bound แล้วใช้ BIT',sol:HEAD+R`int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    vector<long long> s = a;
+    sort(s.begin(), s.end());
+    s.erase(unique(s.begin(), s.end()), s.end());
+    int m = s.size();
+    vector<int> t(m + 1, 0);
+    long long inv = 0;
+    for (int k = 0; k < n; k++) {
+        int r = lower_bound(s.begin(), s.end(), a[k]) - s.begin() + 1;
+        int le = 0;
+        for (int i = r; i > 0; i -= i & -i) le += t[i];
+        inv += k - le;
+        for (int i = r; i <= m; i += i & -i) t[i]++;
+    }
+    cout << inv << "\n";
+}`},
+{t:'บวกทั้งช่วง ถามผลรวมช่วง',lv:3,d:'อ่าน n q และ n จำนวน คำสั่ง <code>1 l r v</code> (บวก v ทุกตัวใน [l, r]) หรือ <code>2 l r</code> (พิมพ์ผลรวม [l, r]) n, q ≤ 2×10<sup>5</sup>',tests:[['5 4\n1 2 3 4 5\n2 1 5\n1 2 4 10\n2 1 5\n2 3 3\n','15\n45\n13'],['3 3\n0 0 0\n1 1 3 1000000000\n1 1 3 1000000000\n2 1 3\n','6000000000']],hint:'segment tree แบบเรียกซ้ำพร้อมอาร์เรย์ lazy เก็บค่าที่ค้างบวก',sol:HEAD+R`typedef long long ll;
+int n;
+vector<ll> sm, lz;
+void apply(int x, int len, ll v) { sm[x] += v * len; lz[x] += v; }
+void push(int x, int l, int r) {
+    if (!lz[x]) return;
+    int m = (l + r) / 2;
+    apply(2 * x, m - l + 1, lz[x]);
+    apply(2 * x + 1, r - m, lz[x]);
+    lz[x] = 0;
+}
+void update(int x, int l, int r, int ql, int qr, ll v) {
+    if (qr < l || r < ql) return;
+    if (ql <= l && r <= qr) { apply(x, r - l + 1, v); return; }
+    push(x, l, r);
+    int m = (l + r) / 2;
+    update(2 * x, l, m, ql, qr, v);
+    update(2 * x + 1, m + 1, r, ql, qr, v);
+    sm[x] = sm[2 * x] + sm[2 * x + 1];
+}
+ll query(int x, int l, int r, int ql, int qr) {
+    if (qr < l || r < ql) return 0;
+    if (ql <= l && r <= qr) return sm[x];
+    push(x, l, r);
+    int m = (l + r) / 2;
+    return query(2 * x, l, m, ql, qr) + query(2 * x + 1, m + 1, r, ql, qr);
+}
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int q;
+    cin >> n >> q;
+    sm.assign(4 * n, 0); lz.assign(4 * n, 0);
+    for (int i = 1; i <= n; i++) { ll x; cin >> x; update(1, 1, n, i, i, x); }
+    while (q--) {
+        int op; cin >> op;
+        if (op == 1) { int l, r; ll v; cin >> l >> r >> v; update(1, 1, n, l, r, v); }
+        else { int l, r; cin >> l >> r; cout << query(1, 1, n, l, r) << "\n"; }
+    }
+}`}]},
+
+{lv:3,t:'คณิตศาสตร์สำหรับการแข่งขัน',intro:'ทฤษฎีจำนวนและการนับ ส่วนที่นักเรียนสายฟิสิกส์จะรู้สึกคุ้นที่สุด',
+b:[H('ตะแกรงเอราทอสเทนีส'),
+P('หาจำนวนเฉพาะทั้งหมด ≤ n ใน O(n log log n) ไล่ i จาก 2 ถ้า i ยังไม่ถูกขีดฆ่าก็เป็นจำนวนเฉพาะ แล้วขีดฆ่า i², i² + i, … <code>vector&lt;bool&gt;</code> ใช้หน่วยความจำ 1 บิตต่อช่อง 10<sup>7</sup> ช่องจึงใช้แค่ราว 1.25 MB'),
+K(HEAD+R`int main() {
+    int n = 50;
+    vector<bool> comp(n + 1, false);
+    for (long long i = 2; i * i <= n; i++)
+        if (!comp[i]) for (long long j = i * i; j <= n; j += i) comp[j] = true;
+    for (int i = 2; i <= n; i++) if (!comp[i]) cout << i << " ";
+    cout << "\n";
+}`),
+H('เลขคณิตมอดุลาร์และยกกำลังเร็ว'),
+P('บวก ลบ คูณ แล้ว mod ได้ทุกขั้น ผลคูณของสองค่าที่ &lt; 10<sup>9</sup> + 7 ไม่เกิน 10<sup>18</sup> จึงยังอยู่ใน long long การหารต้องคูณด้วยอินเวอร์ส ซึ่งจากทฤษฎีบทเล็กของแฟร์มาต์ a<sup>−1</sup> ≡ a<sup>p−2</sup> (mod p) เมื่อ p เป็นจำนวนเฉพาะ'),
+K(HEAD+R`typedef long long ll;
+ll mpow(ll a, ll b, ll m) {
+    ll r = 1 % m; a %= m;
+    while (b) {
+        if (b & 1) r = r * a % m;
+        a = a * a % m;
+        b >>= 1;
+    }
+    return r;
+}
+int main() {
+    const ll MOD = 1e9 + 7;
+    cout << mpow(2, 10, 1000) << "\n";
+    ll inv3 = mpow(3, MOD - 2, MOD);
+    cout << inv3 * 3 % MOD << "\n";   // 1
+}`),
+H('C(n, r) mod p'),
+P('เตรียม fact[i] และ inv_fact[i] ถึง N ครั้งเดียว O(N) แล้วตอบแต่ละคำถามใน O(1) ด้วย fact[n] × inv_fact[r] × inv_fact[n − r] เคล็ดลับ: หา inv_fact[N] ด้วยยกกำลังครั้งเดียว แล้วไล่ลง inv_fact[i − 1] = inv_fact[i] × i'),
+H('นับตัวหาร'),
+P('ถ้า n = p<sub>1</sub><sup>e1</sup> p<sub>2</sub><sup>e2</sup> … จำนวนตัวหารคือ (e1 + 1)(e2 + 1)… แยกตัวประกอบโดยหารด้วย i ตั้งแต่ 2 ถึง √n ถ้าเหลือค่ามากกว่า 1 แปลว่าเป็นจำนวนเฉพาะอีกตัวหนึ่ง')],
+ex:[
+{t:'นับจำนวนเฉพาะ',lv:2,d:'อ่าน n (1 ≤ n ≤ 10<sup>7</sup>) พิมพ์จำนวนเฉพาะที่ ≤ n',tests:[['10\n','4'],['1\n','0'],['100\n','25'],['10000000\n','664579']],hint:'ตะแกรงด้วย vector<bool>',sol:HEAD+R`int main() {
+    int n;
+    cin >> n;
+    vector<bool> comp(n + 1, false);
+    int cnt = 0;
+    for (long long i = 2; i <= n; i++) {
+        if (comp[i]) continue;
+        cnt++;
+        for (long long j = i * i; j <= n; j += i) comp[j] = true;
+    }
+    cout << cnt << "\n";
+}`},
+{t:'ยกกำลังเร็ว',lv:2,d:'อ่าน a b m (0 ≤ a ≤ 10<sup>18</sup>, 0 ≤ b ≤ 10<sup>18</sup>, 1 ≤ m ≤ 10<sup>9</sup>) พิมพ์ a<sup>b</sup> mod m',tests:[['2 10 1000\n','24'],['3 0 7\n','1'],['5 3 13\n','8'],['7 222 1\n','0'],['1000000000000000000 2 1000000007\n','2401']],hint:'mod a ก่อนเริ่ม และเริ่ม r = 1 % m',sol:HEAD+R`typedef long long ll;
+int main() {
+    ll a, b, m;
+    cin >> a >> b >> m;
+    ll r = 1 % m;
+    a %= m;
+    while (b) {
+        if (b & 1) r = r * a % m;
+        a = a * a % m;
+        b >>= 1;
+    }
+    cout << r << "\n";
+}`},
+{t:'จำนวนวิธีเลือก',lv:3,d:'อ่าน q และ q คำถาม n r (0 ≤ n, r ≤ 10<sup>6</sup>) พิมพ์ C(n, r) mod 1,000,000,007 (ถ้า r &gt; n ตอบ 0)',tests:[['3\n5 2\n10 0\n4 5\n','10\n1\n0'],['2\n100 50\n1000000 500000\n','538992043\n996692777']],hint:'เตรียม fact และ inv_fact ถึง 10⁶',sol:HEAD+R`typedef long long ll;
+const ll MOD = 1e9 + 7;
+ll mpow(ll a, ll b) { ll r = 1; a %= MOD; while (b) { if (b & 1) r = r * a % MOD; a = a * a % MOD; b >>= 1; } return r; }
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const int N = 1000000;
+    vector<ll> f(N + 1), inf(N + 1);
+    f[0] = 1;
+    for (int i = 1; i <= N; i++) f[i] = f[i - 1] * i % MOD;
+    inf[N] = mpow(f[N], MOD - 2);
+    for (int i = N; i > 0; i--) inf[i - 1] = inf[i] * i % MOD;
+    int q;
+    cin >> q;
+    while (q--) {
+        int n, r; cin >> n >> r;
+        cout << (r > n ? 0 : f[n] * inf[r] % MOD * inf[n - r] % MOD) << "\n";
+    }
+}`},
+{t:'จำนวนตัวหาร',lv:2,d:'อ่าน n (1 ≤ n ≤ 10<sup>12</sup>) พิมพ์จำนวนตัวหารบวกของ n',tests:[['12\n','6'],['1\n','1'],['1000000000000\n','169'],['999999999989\n','2']],hint:'แยกตัวประกอบถึง √n',sol:HEAD+R`int main() {
+    long long n;
+    cin >> n;
+    long long ans = 1;
+    for (long long p = 2; p * p <= n; p++) {
+        int e = 0;
+        while (n % p == 0) { n /= p; e++; }
+        ans *= e + 1;
+    }
+    if (n > 1) ans *= 2;
+    cout << ans << "\n";
+}`}]},
+
+{lv:4,t:'เตรียมลงสนาม',intro:'จบเนื้อหาหลักแล้ว ส่วนนี้คือวิธีเปลี่ยนความรู้เป็นคะแนน และรายการกับดักของ C++ ที่ควรเช็กก่อนส่งทุกครั้ง',
+b:[H('รายการเช็กก่อนส่ง'),
+UL(['ตัวเลขใดอาจเกิน 2 × 10<sup>9</sup>? ใช้ <code>long long</code> แล้วหรือยัง รวมถึงผลคูณระหว่างทาง','ใส่ <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> และใช้ <code>"\\n"</code> แทน <code>endl</code>','ดัชนีเกินขอบเขตไหม โดยเฉพาะ <code>i + 1</code>, <code>r + 1</code> ในอาร์เรย์ผลต่าง และกรณี n = 1','ส่งเวกเตอร์เข้าฟังก์ชันแบบอ้างอิง (<code>&amp;</code>) แล้วหรือยัง','ตัวแปรภายในที่ใช้สะสมค่า กำหนดค่าเริ่มแล้วหรือยัง ถ้ามีหลายชุดทดสอบในไฟล์เดียว ล้างค่าเก่าหรือยัง','ค่าอนันต์บวกกันแล้วล้นไหม (ใช้ <code>1e18</code> ไม่ใช่ <code>LLONG_MAX</code> ถ้าจะนำไปบวก)','การเรียกซ้ำลึกเกิน 10<sup>5</sup>–10<sup>6</sup> ชั้นไหม ถ้าใช่เปลี่ยนเป็นลูปกับสแตก']),
+H('วิธีฝึก'),
+UL(['ทำโจทย์ทุกวัน ติดแล้วลองเอง 30–60 นาทีก่อนดูเฉลย และหลังอ่านเฉลยให้<b>ปิดแล้วเขียนใหม่เอง</b>','จดสาเหตุทุกครั้งที่ผิด จะเห็นรูปแบบความผิดของตัวเองภายในไม่กี่สัปดาห์','ซ้อมสอบจับเวลาจริง ฝึกเก็บคะแนนย่อย (subtask) ก่อนเสมอ วิธีช้าที่ถูกได้คะแนนชุดเล็ก','เขียนวิธีช้าที่ถูกแน่นอนไว้เทียบกับวิธีเร็วด้วยข้อมูลสุ่ม เป็นวิธีหาบั๊กที่ได้ผลที่สุด']),
+H('แหล่งโจทย์'),
+UL(['<a href="https://programming.in.th">programming.in.th</a> คลังโจทย์ภาษาไทย มีข้อสอบ TOI ย้อนหลังพร้อมตัวตรวจ','<a href="https://cses.fi/problemset/">CSES Problem Set</a> 300 ข้อเรียงตามหัวข้อ ครอบคลุมทุกบทในเว็บนี้','<a href="https://usaco.guide">USACO Guide</a> แผนเรียนเป็นระดับ มีคำอธิบายและโค้ด C++','<a href="https://atcoder.jp">AtCoder</a> และ <a href="https://codeforces.com">Codeforces</a> สำหรับแข่งจับเวลาจริงทุกสัปดาห์']),
+H('หัวข้อถัดไป'),
+P('Lowest Common Ancestor (binary lifting), Strongly Connected Components, สะพานและจุดตัด, String hashing และ KMP, Convex Hull, Sparse Table, DP ร่วมกับโครงสร้างข้อมูล และ Divide and Conquer')],ex:[]}
+];
+
+/* hidden big tests, generated in the page with a fixed seed */
+const GEN={
+bigsum(){const r=rng(81),n=500000,a=[];let s=0;for(let i=0;i<n;i++){const x=ri(r,1,1e9);a.push(x);s+=x}return[[`${n}\n${a.join(' ')}\n`,String(s)]]},
+modpairs(){const r=rng(97),n=500000,k=99991,a=[],c=new Array(k).fill(0);for(let i=0;i<n;i++){const x=ri(r,0,1e9);a.push(x);c[x%k]++}let s=c[0]*(c[0]-1)/2;for(let q=1;q<k-q;q++)s+=c[q]*c[k-q];if(k%2===0)s+=c[k/2]*(c[k/2]-1)/2;return[[`${n} ${k}\n${a.join(' ')}\n`,String(s)]]},
+rangesum(){const r=rng(101),n=200000,q=200000,a=[],P=[0];for(let i=0;i<n;i++){const x=ri(r,1,1e9);a.push(x);P.push(P[i]+x)}const qs=[],o=[];for(let i=0;i<q;i++){let l=ri(r,1,n),rr=ri(r,1,n);if(l>rr)[l,rr]=[rr,l];qs.push(l+' '+rr);o.push(P[rr]-P[l-1])}return[[`${n} ${q}\n${a.join(' ')}\n${qs.join('\n')}\n`,o.join('\n')]]},
+winmin(){const r=rng(152),n=200000,k=1000,a=[];for(let i=0;i<n;i++)a.push(ri(r,-1e9,1e9));const dq=[],o=[];let h=0;for(let i=0;i<n;i++){while(dq.length>h&&a[dq[dq.length-1]]>=a[i])dq.pop();dq.push(i);if(dq[h]<=i-k)h++;if(i>=k-1)o.push(a[dq[h]])}return[[`${n} ${k}\n${a.join(' ')}\n`,o.join(' ')]]},
+lis(){const r=rng(205),n=200000,a=[],t=[];for(let i=0;i<n;i++){const x=ri(r,1,1e9);a.push(x);let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi)>>1;if(t[m]<x)lo=m+1;else hi=m}t[lo]=x}return[[`${n}\n${a.join(' ')}\n`,String(t.length)]]},
+inv(){const r=rng(223),n=200000,a=[];for(let i=0;i<n;i++)a.push(ri(r,1,1e9));let cnt=0;const b=a.slice(),tmp=new Array(n);
+ const ms=(l,h)=>{if(h-l<2)return;const m=(l+h)>>1;ms(l,m);ms(m,h);let i=l,j=m,k=l;while(i<m&&j<h){if(b[i]<=b[j])tmp[k++]=b[i++];else{cnt+=m-i;tmp[k++]=b[j++]}}while(i<m)tmp[k++]=b[i++];while(j<h)tmp[k++]=b[j++];for(k=l;k<h;k++)b[k]=tmp[k]};
+ ms(0,n);return[[`${n}\n${a.join(' ')}\n`,String(cnt)]]}
+};
+
+/* numbering, state */
+const LV=['','ระดับ 1 · พื้นฐานภาษา','ระดับ 2 · เทคนิคนักแข่ง','ระดับ 3 · อัลกอริทึมระดับ TOI','ปิดท้าย'];
+const LVX=['','ง่าย','ปานกลาง','ยาก'];
+CH.forEach((c,i)=>{c.no=i+1;c.ex.forEach((e,k)=>{e.id=`${i+1}.${k+1}`;e.s=e.s||1})});
+const TOTAL=CH.reduce((s,c)=>s+c.ex.length,0);
+const store={get(k,d){try{const v=localStorage.getItem('cpptoi:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cpptoi:'+k,JSON.stringify(v))}catch(e){}}};
+let solved=new Set(store.get('solved',[]));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=s=>document.querySelector(s);
+const norm=s=>s.replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+
+/* compiler + runner */
+const TL=4000;
+let cw=null,ccReady=false,ccSeq=0;const ccWait=new Map();const ccCache=new Map();
+function setStat(t,ok){const p=$('#ccStat');p.textContent=t;p.classList.toggle('ok',!!ok)}
+function mkCC(){
+ cw=new Worker(URL.createObjectURL(new Blob([$('#ccsrc').textContent],{type:'text/javascript'})));
+ cw.onmessage=e=>{const m=e.data;
+  if(m.type==='progress'){if(typeof m.p==='number'&&!ccReady)setStat(m.p>=1?'กำลังเตรียมคอมไพเลอร์…':`กำลังดาวน์โหลดคอมไพเลอร์ ${Math.floor(m.p*100)}%`);return}
+  const w=ccWait.get(m.id);if(!w)return;ccWait.delete(m.id);
+  if(m.type==='loaderr'){setStat('โหลดคอมไพเลอร์ไม่สำเร็จ');w({ok:false,log:'โหลดคอมไพเลอร์ไม่สำเร็จ: '+m.msg+'\nตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วลองใหม่',loadfail:true});cw.terminate();cw=null;return}
+  ccReady=true;setStat('คอมไพเลอร์พร้อม',true);w(m)};
+ cw.onerror=ev=>{setStat('คอมไพเลอร์ขัดข้อง');for(const [id,w] of ccWait)w({ok:false,log:'เบราว์เซอร์นี้เปิดคอมไพเลอร์ไม่ได้ ('+(ev.message||'worker error')+')',loadfail:true});ccWait.clear();cw=null};
+}
+function compile(src){
+ if(ccCache.has(src))return Promise.resolve(ccCache.get(src));
+ if(!cw)mkCC();
+ if(!ccReady)setStat('กำลังเตรียมคอมไพเลอร์…');
+ return new Promise(res=>{const id=++ccSeq;ccWait.set(id,m=>{if(m.ok){if(ccCache.size>8)ccCache.clear();ccCache.set(src,m)}res(m)});cw.postMessage({id,src})});
+}
+let rw=null,job=null;
+const runURL=URL.createObjectURL(new Blob([$('#runsrc').textContent],{type:'text/javascript'}));
+function mkRun(){rw=new Worker(runURL);rw.onmessage=e=>{const m=e.data;if(!job)return;
+ if(m.type==='start'){clearTimeout(job.timer);job.timer=setTimeout(()=>tle(m.i),TL)}
+ else if(m.type==='res'){clearTimeout(job.timer);job.res[m.i]=m.r;job.update(job.res)}
+ else if(m.type==='fatal'){clearTimeout(job.timer);const j=job;job=null;j.resolve(j.res.map(()=>({trap:m.msg,out:'',err:''})))}
+ else if(m.type==='done'){clearTimeout(job.timer);const j=job;job=null;j.resolve(j.res)}}}
+function tle(i){if(!job)return;job.res[i]={tle:true};rw.terminate();mkRun();const j=job;job=null;j.resolve(j.res)}
+function runTests(wasm,inputs,update){return new Promise(resolve=>{
+ if(!rw)mkRun();
+ job={res:new Array(inputs.length),update:update||(()=>{}),resolve,timer:setTimeout(()=>tle(0),TL+8000)};
+ rw.postMessage({wasm,tests:inputs});
+})}
+function verdict(r,exp){if(!r)return'SK';if(r.tle)return'TLE';if(r.trap||r.code)return'RE';return norm(r.out)===norm(exp)?'AC':'WA'}
+function reText(r){return r.trap?'โปรแกรมหยุดกลางคัน: '+r.trap+(/unreachable|out of bounds/i.test(r.trap)?'\n(มักเกิดจากดัชนีเกินขอบเขต หรือเรียกซ้ำลึกเกินไป)':''):'จบด้วยรหัส '+r.code+(r.err?'\n'+r.err:'')}
+
+/* render */
+function navHTML(cur){let h='',lv=0;
+ CH.forEach((c,i)=>{if(c.lv!==lv){lv=c.lv;h+=`<h5>${LV[lv]}</h5>`}
+  const d=c.ex.filter(e=>solved.has(e.id)).length,n=c.ex.length;
+  h+=`<a href="#ch${i+1}" class="${cur===i?'on':''}"><span class="n">${i+1}</span><span>${c.t}</span>${n?`<span class="c ${d===n?'full':''}">${d}/${n}</span>`:''}</a>`});
+ return h}
+function progress(){$('#prog').textContent=`${solved.size}/${TOTAL} ข้อ`}
+function rowsOf(s,min,max){return Math.max(min,Math.min(max,s.split('\n').length+1))}
+function blockHTML(b,ci,bi){
+ if(b.h)return`<h3>${b.h}</h3>`;
+ if(b.p)return`<p>${b.p}</p>`;
+ if(b.note)return`<div class="note">${b.note}</div>`;
+ if(b.warn)return`<div class="note warn">${b.warn}</div>`;
+ if(b.ul)return`<ul>${b.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ if(b.tbl)return`<div class="scroll"><table><thead><tr>${b.tbl[0].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b.tbl.slice(1).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(b.k!=null){const runnable=/int main\s*\(/.test(b.k);
+  return`<div class="code" data-demo="${ci}-${bi}"><textarea class="ed" rows="${rowsOf(b.k,2,26)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="โค้ดตัวอย่าง">${esc(b.k)}</textarea>${runnable?`<div class="tools"><button data-act="demo">รัน</button>${b.inp?`<span class="hint">อินพุต: ${esc(b.inp.trim().split('\n').join(' ⏎ '))}</span>`:''}</div><pre class="out" hidden></pre>`:''}</div>`}
+ return''}
+function exHTML(e){
+ const saved=store.get('code:'+e.id,null);const code=saved!=null?saved:STARTER;
+ const samples=e.tests.slice(0,e.s).map(([i,o])=>`<div><span>อินพุต</span><pre>${esc(i.replace(/\n$/,''))||'(ไม่มี)'}</pre></div><div><span>เอาต์พุต</span><pre>${esc(o)}</pre></div>`).join('');
+ const ok=solved.has(e.id);
+ return`<section class="exr" id="ex-${e.id.replace('.','-')}" data-ex="${e.id}">
+ <header><span class="id">${e.id}</span><h4>${e.t}</h4><span class="lv">${LVX[e.lv]}</span>${ok?'<span class="done">ผ่านแล้ว</span>':''}</header>
+ <p>${e.d}</p>
+ <div class="io">${samples}</div>
+ <div class="code"><textarea class="ed" rows="${rowsOf(code,10,28)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="โค้ดข้อ ${e.id}">${esc(code)}</textarea></div>
+ <details class="cin"><summary>ลองกับอินพุตของตัวเอง</summary><textarea class="inp" spellcheck="false" aria-label="อินพุตทดลอง">${esc(e.tests[0][0])}</textarea></details>
+ <div class="btns"><button data-act="submit" class="pri">ส่งตรวจ</button><button data-act="run">รัน</button><button data-act="hint">คำใบ้</button><button data-act="sol">เฉลย</button></div>
+ <div class="box hintbox" hidden>${esc(e.hint)}</div>
+ <div class="solbox" hidden></div>
+ <div class="code runbox" hidden><pre class="out runout" style="border-top:0"></pre></div>
+ <div class="res"></div>
+ </section>`}
+function showChapter(i){const c=CH[i];
+ const exs=c.ex.length?`<h2>แบบฝึกหัด</h2><p class="lead">กด <b>ส่งตรวจ</b> เพื่อคอมไพล์และรันกับชุดทดสอบทั้งหมด รวมชุดลับ แบบเดียวกับกรรมการในสนาม</p>${c.ex.map(exHTML).join('')}`:'';
+ const pv=i>0?`<a href="#ch${i}"><small>บทก่อนหน้า</small>${CH[i-1].t}</a>`:'<span></span>';
+ const nx=i<CH.length-1?`<a class="nx" href="#ch${i+2}"><small>บทถัดไป</small>${CH[i+1].t}</a>`:'<span></span>';
+ $('#main').innerHTML=`<div class="kick">${LV[c.lv]} · บทที่ ${i+1}</div><h1>${c.t}</h1><p class="lead">${c.intro}</p>${c.b.map((b,bi)=>blockHTML(b,i,bi)).join('')}${exs}<nav class="pager">${pv}${nx}</nav>`;
+ $('#nav').innerHTML=navHTML(i)}
+function showHome(){
+ const cols=[1,2,3].map(l=>{const cs=CH.map((c,i)=>[c,i]).filter(([c])=>c.lv===l||(l===3&&c.lv===4));
+  return`<div><h3>${LV[l]}</h3><ol>${cs.map(([c,i])=>{const d=c.ex.filter(e=>solved.has(e.id)).length,n=c.ex.length;return`<li><span class="n">${i+1}</span><a href="#ch${i+1}">${c.t}</a>${n?`<span class="c ${d===n?'full':''}">${d}/${n}</span>`:''}</li>`}).join('')}</ol></div>`}).join('');
+ const first=CH.findIndex(c=>c.ex.some(e=>!solved.has(e.id)));const go=first<0?CH.length-1:first;
+ $('#main').innerHTML=`<div class="kick">ตำราออนไลน์</div><h1>เรียน C++ จากศูนย์ ถึงระดับแข่ง TOI</h1>
+ <p class="lead">${CH.length} บท ${TOTAL} ข้อ เรียงแบบหนังสือโจทย์: อ่านเนื้อหาสั้น ๆ ลองรันตัวอย่าง แล้วทำแบบฝึกหัดจากง่ายไปยาก ทุกข้อคอมไพล์และตรวจในเบราว์เซอร์ด้วย clang จริง</p>
+ <a class="go" href="#ch${go+1}">${solved.size?'เรียนต่อบทที่ '+(go+1):'เริ่มบทที่ 1'}</a>
+ <h2 style="margin-top:40px">สารบัญ</h2><div class="toc">${cols}</div>
+ <div class="facts"><div><b>ตรวจเหมือนสนามจริง</b><p>AC ถูก, WA ผิด, TLE เกิน ${TL/1000} วินาที, RE พัง, CE คอมไพล์ไม่ผ่าน บางข้อมีชุดลับหลายแสนตัว</p></div><div><b>ครั้งแรกต้องดาวน์โหลด</b><p>คอมไพเลอร์ราว 30 MB โหลดเมื่อกดรันครั้งแรก แล้วเบราว์เซอร์เก็บไว้ ใช้ Wi-Fi จะเร็วที่สุด</p></div><div><b>บันทึกอัตโนมัติ</b><p>โค้ดและข้อที่ผ่านแล้วถูกเก็บในเบราว์เซอร์นี้</p></div></div>`;
+ $('#nav').innerHTML=navHTML(-1)}
+function route(){document.body.classList.remove('nav');const m=/^#ch(\d+)$/.exec(location.hash);const i=m?+m[1]-1:-1;
+ if(i>=0&&i<CH.length)showChapter(i);else showHome();progress();window.scrollTo(0,0)}
+
+/* actions */
+function exOf(id){const[c,k]=id.split('.').map(Number);return CH[c-1].ex[k-1]}
+function testsOf(e){if(!e._all)e._all=e.tests.concat(e.gen?GEN[e.gen]():[]);return e._all}
+function setBusy(el,b){el.querySelectorAll('button').forEach(x=>x.disabled=b)}
+function ceText(log){return log.replace(/\S*main\.cpp:/g,'บรรทัด ').trim()}
+async function onAct(btn){
+ const act=btn.dataset.act;
+ if(act==='demo'){const box=btn.closest('.code');const[ci,bi]=box.dataset.demo.split('-').map(Number);const blk=CH[ci].b[bi];
+  const out=box.querySelector('.out');out.hidden=false;out.classList.remove('err');out.textContent='กำลังคอมไพล์…';btn.disabled=true;
+  const c=await compile(box.querySelector('textarea').value);
+  if(!c.ok){btn.disabled=false;out.classList.add('err');out.textContent=ceText(c.log);return}
+  out.textContent='กำลังรัน…';
+  const[r]=await runTests(c.wasm,[blk.inp||'']);btn.disabled=false;
+  if(r.tle){out.classList.add('err');out.textContent='เกินเวลา';return}
+  const bad=r.trap||r.code;out.textContent=(r.out||(bad?'':'(ไม่มีเอาต์พุต)'))+(bad?(r.out?'\n':'')+reText(r):'');if(bad)out.classList.add('err');return}
+ const sec=btn.closest('.exr');const e=exOf(sec.dataset.ex);const code=sec.querySelector('textarea.ed').value;
+ store.set('code:'+e.id,code);
+ if(act==='hint'){const h=sec.querySelector('.hintbox');h.hidden=!h.hidden;return}
+ if(act==='sol'){const s=sec.querySelector('.solbox');
+  if(!s.hidden&&s.dataset.shown){s.hidden=true;return}
+  if(!solved.has(e.id)&&!s.dataset.ask){s.dataset.ask=1;s.hidden=false;s.innerHTML='<div class="box">ลองอีกสักพักไหม ความเข้าใจมักเกิดตอนที่ติด กด เฉลย อีกครั้งเมื่อพร้อม</div>';return}
+  s.dataset.shown=1;s.hidden=false;s.innerHTML=`<div class="code"><textarea class="ed" readonly rows="${rowsOf(e.sol,4,40)}" aria-label="เฉลย">${esc(e.sol)}</textarea><div class="tools"><button data-act="use">คัดลอกเฉลยไปที่ตัวแก้โค้ด</button></div></div>`;return}
+ if(act==='use'){const ed=sec.querySelector('textarea.ed');ed.value=e.sol;store.set('code:'+e.id,e.sol);ed.focus();return}
+ const res=sec.querySelector('.res'),rb=sec.querySelector('.runbox'),ro=sec.querySelector('.runout');
+ setBusy(sec,true);
+ if(act==='run'){rb.hidden=false;ro.classList.remove('err');ro.textContent='กำลังคอมไพล์…';
+  const c=await compile(code);
+  if(!c.ok){setBusy(sec,false);ro.classList.add('err');ro.textContent=ceText(c.log);return}
+  ro.textContent='กำลังรัน…';const inp=sec.querySelector('textarea.inp').value;
+  const[r]=await runTests(c.wasm,[inp.endsWith('\n')?inp:inp+'\n']);setBusy(sec,false);
+  if(r.tle){ro.classList.add('err');ro.textContent='เกินเวลา';return}
+  const bad=r.trap||r.code;ro.textContent=(r.out||'(ไม่มีเอาต์พุต)')+(bad?'\n'+reText(r):'')+`\n— ${(r.t*1000).toFixed(0)} ms`;if(bad)ro.classList.add('err');return}
+ if(act==='submit'){rb.hidden=true;res.innerHTML='<div class="sum">กำลังคอมไพล์…</div>';
+  const c=await compile(code);
+  if(!c.ok){setBusy(sec,false);res.innerHTML=`<div class="sum bad">${c.loadfail?'ยังตรวจไม่ได้':'คอมไพล์ไม่ผ่าน (CE)'}</div><div class="fail"><pre>${esc(ceText(c.log))}</pre></div>`;return}
+  await new Promise(r=>setTimeout(r,10));
+  const T=testsOf(e);
+  const draw=(rs,done)=>{const vs=T.map((t,i)=>verdict(rs[i],t[1]));
+   const chips=vs.map((v,i)=>`<span class="chip ${rs[i]?v:''}">${i+1} ${rs[i]?v:(done?'—':'…')}${rs[i]&&rs[i].t!=null&&!rs[i].tle?' '+(rs[i].t*1000).toFixed(0)+'ms':''}</span>`).join('');
+   let sum='<div class="sum">กำลังตรวจ…</div>',fail='';
+   if(done){const ac=vs.filter(v=>v==='AC').length;
+    sum=ac===T.length?`<div class="sum ok">ผ่านทุกชุด ${ac}/${T.length}</div>`:`<div class="sum bad">ผ่าน ${ac}/${T.length} ชุด</div>`;
+    const fi=vs.findIndex(v=>v!=='AC');
+    if(fi>=0){const t=T[fi],r=rs[fi]||{},big=t[0].length>400;
+     fail=`<div class="fail"><b>ชุดที่ ${fi+1}: ${({WA:'คำตอบไม่ตรง',RE:'โปรแกรมพัง',TLE:'เกินเวลา ลองหาวิธีที่ความซับซ้อนต่ำกว่านี้',SK:'ไม่ได้รัน'})[vs[fi]]}</b>`+
+     (big?`<div>ชุดนี้มีอินพุตขนาดใหญ่ (${t[0].length.toLocaleString()} ตัวอักษร)</div>`:`<div>อินพุต</div><pre>${esc(t[0])||'(ไม่มี)'}</pre><div>คำตอบที่ถูก</div><pre>${esc(t[1])}</pre>`)+
+     (vs[fi]==='WA'&&!big?`<div>ของคุณ</div><pre>${esc(r.out||'(ว่าง)')}</pre>`:'')+(vs[fi]==='RE'?`<pre>${esc(reText(r))}</pre>`:'')+'</div>'}}
+   const warn=c.log&&c.log.trim()?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute)">คำเตือนจากคอมไพเลอร์</summary><pre style="white-space:pre-wrap;font-size:12.5px">${esc(ceText(c.log))}</pre></details>`:'';
+   res.innerHTML=sum+`<div class="chips">${chips}</div>`+fail+warn};
+  draw([],false);
+  const rs=await runTests(c.wasm,T.map(t=>t[0]),cur=>draw(cur,false));
+  draw(rs,true);setBusy(sec,false);
+  if(T.every((t,i)=>verdict(rs[i],t[1])==='AC')&&!solved.has(e.id)){
+   solved.add(e.id);store.set('solved',[...solved]);
+   sec.querySelector('header').insertAdjacentHTML('beforeend','<span class="done">ผ่านแล้ว</span>');
+   const m=/^#ch(\d+)$/.exec(location.hash);$('#nav').innerHTML=navHTML(m?+m[1]-1:-1);progress()}}
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-act]');if(b)onAct(b)});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.matches('.exr textarea.ed:not([readonly])')){const s=t.closest('.exr');clearTimeout(t._s);t._s=setTimeout(()=>store.set('code:'+s.dataset.ex,t.value),400)}});
+document.addEventListener('keydown',ev=>{
+ const t=ev.target;if(!t.matches||!t.matches('textarea.ed')||t.readOnly)return;
+ const s=t.selectionStart,en=t.selectionEnd,v=t.value;
+ const fire=()=>t.dispatchEvent(new Event('input',{bubbles:true}));
+ if(ev.key==='Tab'&&!ev.shiftKey){ev.preventDefault();t.setRangeText('    ',s,en,'end');fire()}
+ else if(ev.key==='Enter'&&!ev.isComposing&&!ev.ctrlKey&&!ev.metaKey){
+  const ls=v.lastIndexOf('\n',s-1)+1;const line=v.slice(ls,s);let ind=(line.match(/^ */)||[''])[0];
+  const opens=/\{\s*$/.test(line);if(opens)ind+='    ';
+  ev.preventDefault();
+  if(opens&&v.slice(en).match(/^\s*\}/)){const base=ind.slice(4);t.setRangeText('\n'+ind+'\n'+base,s,en,'start');t.selectionStart=t.selectionEnd=s+1+ind.length}
+  else t.setRangeText('\n'+ind,s,en,'end');fire()}
+ else if(ev.key==='}'&&s===en){const ls=v.lastIndexOf('\n',s-1)+1;const before=v.slice(ls,s);
+  if(/^ {4,}$/.test(before)){ev.preventDefault();t.setRangeText('}',s-4,s,'end');fire()}}
+ else if(ev.key==='Backspace'&&s===en&&s>0){const ls=v.lastIndexOf('\n',s-1)+1;const before=v.slice(ls,s);
+  if(before.length&&/^ +$/.test(before)&&before.length%4===0){ev.preventDefault();t.setRangeText('',s-4,s,'end');fire()}}
+ else if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();const sec=t.closest('.exr');if(sec)sec.querySelector('[data-act=submit]').click();else{const b=t.closest('.code').querySelector('[data-act=demo]');if(b)b.click()}}
+});
+$('#menuBtn').addEventListener('click',()=>document.body.classList.toggle('nav'));
+$('#scrim').addEventListener('click',()=>document.body.classList.remove('nav'));
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
